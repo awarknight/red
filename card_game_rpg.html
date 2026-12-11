@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eternia Deck: Chronicles of Primordial Strife</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #09090b;
+            color: #f4f4f5;
+        }
+        .cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        .card-glow:hover {
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.4);
+            transform: translateY(-8px);
+        }
+        .primordial-glow {
+            box-shadow: 0 0 30px rgba(234, 179, 8, 0.5);
+            animation: pulse-gold 3s infinite;
+        }
+        @keyframes pulse-gold {
+            0%, 100% { box-shadow: 0 0 20px rgba(234, 179, 8, 0.4); }
+            50% { box-shadow: 0 0 35px rgba(234, 179, 8, 0.7); }
+        }
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+    </style>
+</head>
+<body class="h-full overflow-hidden flex flex-col select-none">
+
+    <!-- Top Navigation / Header Status Bar -->
+    <header class="bg-zinc-900/95 border-b border-zinc-800 px-4 py-2.5 flex items-center justify-between z-30 shrink-0 shadow-lg">
+        <div class="flex items-center space-x-4">
+            <h1 class="cinzel text-xl font-bold bg-gradient-to-r from-amber-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent flex items-center gap-2">
+                <i class="fa-solid fa-scroll text-amber-400"></i> Eternia Deck
+            </h1>
+            <div id="game-stage-indicator" class="text-xs bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full border border-zinc-700 font-semibold uppercase tracking-wider">
+                Act I - Stage 1
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-6">
+            <!-- Player Stats -->
+            <div class="flex items-center space-x-4 md:space-x-5 text-sm">
+                <div class="flex items-center gap-1.5 text-emerald-400 font-bold bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-500/30" title="Hero Level & XP">
+                    <i class="fa-solid fa-star text-xs"></i>
+                    <span>Lv.<span id="header-level">1</span></span>
+                    <span class="text-[11px] text-emerald-300/80">(<span id="header-xp">0</span>/<span id="header-max-xp">50</span>)</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-red-400 font-bold" title="Player Health">
+                    <i class="fa-solid fa-heart"></i>
+                    <span id="header-hp">80</span>/<span id="header-max-hp">80</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-blue-400 font-bold" title="Energy / Mana">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span id="header-energy">3</span>/<span id="header-max-energy">3</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-amber-400 font-bold" title="Gold">
+                    <i class="fa-solid fa-coins"></i>
+                    <span id="header-gold">100</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center space-x-2">
+                <select id="language-selector" onchange="setLanguage(this.value)" title="Select Language / Pilih Bahasa" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-zinc-700 transition cursor-pointer focus:outline-none focus:border-amber-400">
+                    <option value="en">🌐 EN</option>
+                    <option value="id">🇮🇩 ID (Indonesia)</option>
+                    <option value="es">🇪🇸 ES (Español)</option>
+                    <option value="ja">🇯🇵 JA (日本語)</option>
+                </select>
+                <button onclick="openSynergyGuideModal()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-fire-flame-curved text-emerald-400"></i> <span data-i18n="btn_synergies">Synergies</span>
+                </button>
+                <button onclick="openDeckModal()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-cards"></i> <span data-i18n="btn_deck">Deck</span> (<span id="deck-count">10</span>)
+                </button>
+                <button onclick="openRelicsModal()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-gem text-purple-400"></i> <span data-i18n="btn_relics">Relics</span> (<span id="relic-count">0</span>)
+                </button>
+                <button onclick="openLoreModal()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-book-open text-amber-400"></i> <span data-i18n="btn_lore">Lore Codex</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container Area -->
+    <main class="flex-1 relative overflow-hidden flex flex-col bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950">
+
+        <!-- 1. TITLE SCREEN / MAIN MENU -->
+        <div id="screen-menu" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-zinc-950 p-6 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-950/40 via-zinc-950 to-black">
+            <div class="max-w-xl text-center space-y-6">
+                <div class="inline-block p-4 rounded-full bg-purple-900/20 border border-purple-500/30 mb-2 floating">
+                    <i class="fa-solid fa-dragon text-5xl text-purple-400"></i>
+                </div>
+                <h1 class="cinzel text-5xl md:text-6xl font-black tracking-wider text-white drop-shadow-lg">
+                    ETERNIA DECK
+                </h1>
+                <p data-i18n="menu_subtitle" class="text-zinc-400 text-sm md:text-base max-w-md mx-auto">
+                    Forge your deck, ally with the Cult of Elements, and conquer Primordial Trials across shattered realms.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button onclick="startGame(false)" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-purple-900/30 cinzel tracking-wide transition transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-play mr-2"></i> <span data-i18n="btn_story_mode">Story Mode (20 Stages)</span>
+                    </button>
+                    <button onclick="startGame(true)" class="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white font-bold rounded-xl shadow-lg shadow-amber-900/30 cinzel tracking-wide transition transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-infinity mr-2"></i> <span data-i18n="btn_endless_mode">Endless Mode</span>
+                    </button>
+                    <button onclick="openLoreModal()" class="w-full sm:w-auto px-6 py-3.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold rounded-xl border border-zinc-700 transition">
+                        <i class="fa-solid fa-book mr-2"></i> <span data-i18n="btn_codex_lore">Codex & Lore</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. MAP / PATH SELECTION SCREEN -->
+        <div id="screen-map" class="absolute inset-0 z-10 flex flex-col p-6 overflow-y-auto hidden">
+            <div class="max-w-4xl mx-auto w-full space-y-6">
+                <div class="text-center space-y-2">
+                    <h2 data-i18n="map_title" class="cinzel text-3xl font-bold text-amber-400">Choose Your Path</h2>
+                    <p data-i18n="map_subtitle" class="text-zinc-400 text-sm">Select the next node to advance your expedition through the shattered realms.</p>
+                </div>
+
+                <!-- Path Progress Bar -->
+                <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 flex items-center justify-between">
+                    <div data-i18n="stage_progression" class="text-xs text-zinc-400 font-semibold">STAGE PROGRESSION</div>
+                    <div id="map-progress-nodes" class="flex items-center gap-2 flex-wrap">
+                        <!-- Dynamically generated stage dots -->
+                    </div>
+                </div>
+
+                <!-- Available Path Choices -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4" id="map-choices-container">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. COMBAT SCREEN -->
+        <div id="screen-combat" class="absolute inset-0 z-10 flex flex-col justify-between p-4 hidden">
+            
+            <!-- Top Enemy Group Area (Supports 1 to 3 Simultaneous Enemies) -->
+            <div class="flex flex-col items-center justify-center pt-1 relative">
+                <div class="text-[11px] text-zinc-400 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-crosshairs text-amber-400"></i>
+                    <span data-i18n="combat_select_target">Click an enemy to select your target</span>
+                </div>
+
+                <!-- Dynamic Multi-Enemy Grid -->
+                <div id="enemies-container" class="flex flex-wrap items-stretch justify-center gap-3 md:gap-5 w-full max-w-4xl">
+                    <!-- Populated dynamically with 1-3 enemy cards -->
+                </div>
+            </div>
+
+            <!-- Active Synergies & Talking Card Strip -->
+            <div class="max-w-3xl mx-auto w-full flex flex-col sm:flex-row items-center justify-center gap-2 my-1">
+                <!-- Active Synergies Indicator -->
+                <div id="combat-synergies-bar" class="bg-zinc-900/90 border border-emerald-500/40 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs shadow-lg flex-wrap justify-center">
+                    <span class="font-bold text-emerald-400 uppercase tracking-wider text-[10px]"><i class="fa-solid fa-sparkles mr-1"></i><span data-i18n="label_synergies">Synergies</span>:</span>
+                    <div id="active-synergy-badges" class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-zinc-500 italic text-[11px]">Play matching tags to trigger combos</span>
+                    </div>
+                </div>
+
+                <!-- Middle Talking Card Chat Banner -->
+                <div id="talking-card-banner" class="bg-purple-950/80 border border-purple-500/40 rounded-xl px-3 py-1.5 flex items-center gap-2.5 shadow-lg transition-all hidden">
+                    <div class="w-7 h-7 rounded-full bg-purple-900 border border-purple-400 flex items-center justify-center text-purple-300 text-xs shrink-0">
+                        <i class="fa-solid fa-comment-dots"></i>
+                    </div>
+                    <div class="text-xs">
+                        <span id="talking-card-name" class="font-bold text-purple-300 cinzel mr-1">Aetherial Wisp:</span>
+                        <span id="talking-card-text" class="text-zinc-200">"Careful mortal!"</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player Combat Dashboard & Hand -->
+            <div class="flex flex-col space-y-2 pb-1">
+                <!-- Player Stats Bar in Combat -->
+                <div class="max-w-md mx-auto w-full bg-zinc-900/90 border border-zinc-800 rounded-xl px-4 py-2 flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-3">
+                        <span class="text-red-400 font-bold"><i class="fa-solid fa-heart mr-1"></i> <span id="combat-player-hp">80</span>/<span id="combat-player-max-hp">80</span></span>
+                        <span class="text-blue-400 font-bold"><i class="fa-solid fa-shield-halved mr-1"></i> <span id="combat-player-block">0</span></span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-blue-300 font-bold bg-blue-950/80 px-2.5 py-1 rounded border border-blue-800"><i class="fa-solid fa-bolt mr-1"></i> <span data-i18n="label_energy">Energy</span>: <span id="combat-player-energy">3</span>/<span id="combat-player-max-energy">3</span></span>
+                        <button onclick="endPlayerTurn()" class="px-4 py-1.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded shadow transition text-xs cinzel">
+                            <span data-i18n="btn_end_turn">End Turn</span> <i class="fa-solid fa-forward ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hand of Cards -->
+                <div id="player-hand" class="flex items-center justify-center gap-3 overflow-x-auto py-2 min-h-[180px]">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Deck / Discard Counters -->
+                <div class="flex items-center justify-center gap-6 text-xs text-zinc-400 font-semibold">
+                    <div><span data-i18n="label_draw_pile">Draw Pile</span>: <span id="draw-count">0</span></div>
+                    <div><span data-i18n="label_discard_pile">Discard Pile</span>: <span id="discard-count">0</span></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 4. POST-FIGHT CHOICE SCREEN (Event / Loot / Rescue) -->
+        <div id="screen-post-fight" class="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 bg-zinc-950/95 hidden">
+            <div class="max-w-2xl w-full bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl">
+                <div class="text-center space-y-2">
+                    <span data-i18n="victory_achieved" class="text-xs uppercase tracking-widest text-emerald-400 font-bold">Victory Achieved</span>
+                    <h2 data-i18n="choose_spoils" class="cinzel text-3xl font-bold text-white">Choose Your Spoils</h2>
+                    <p data-i18n="spoils_subtitle" class="text-zinc-400 text-sm">Select one path forward to claim your reward, explore an event, or rescue an ally.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    <!-- Loot Option -->
+                    <button onclick="selectPostFight('loot')" class="bg-zinc-950 hover:bg-zinc-800/80 border border-amber-500/30 hover:border-amber-400 p-5 rounded-xl flex flex-col items-center text-center space-y-3 transition group">
+                        <div class="w-12 h-12 rounded-full bg-amber-950/50 border border-amber-500/50 flex items-center justify-center text-amber-400 text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-chest"></i>
+                        </div>
+                        <h3 data-i18n="btn_claim_loot" class="cinzel font-bold text-amber-300 text-lg">Claim Loot</h3>
+                        <p data-i18n="desc_claim_loot" class="text-xs text-zinc-400">Gain gold, relics (with pros/cons), or rare Primordial cards.</p>
+                    </button>
+
+                    <!-- Rescue Option -->
+                    <button onclick="selectPostFight('rescue')" class="bg-zinc-950 hover:bg-zinc-800/80 border border-blue-500/30 hover:border-blue-400 p-5 rounded-xl flex flex-col items-center text-center space-y-3 transition group">
+                        <div class="w-12 h-12 rounded-full bg-blue-950/50 border border-blue-500/50 flex items-center justify-center text-blue-400 text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-hands-holding-child"></i>
+                        </div>
+                        <h3 data-i18n="btn_rescue_ally" class="cinzel font-bold text-blue-300 text-lg">Rescue Ally</h3>
+                        <p data-i18n="desc_rescue_ally" class="text-xs text-zinc-400">Encounter trapped wanderers and recruit powerful card allies into your deck.</p>
+                    </button>
+
+                    <!-- Event Option -->
+                    <button onclick="selectPostFight('event')" class="bg-zinc-950 hover:bg-zinc-800/80 border border-purple-500/30 hover:border-purple-400 p-5 rounded-xl flex flex-col items-center text-center space-y-3 transition group">
+                        <div class="w-12 h-12 rounded-full bg-purple-950/50 border border-purple-500/50 flex items-center justify-center text-purple-400 text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-book-skull"></i>
+                        </div>
+                        <h3 data-i18n="btn_mystic_event" class="cinzel font-bold text-purple-300 text-lg">Mystic Event</h3>
+                        <p data-i18n="desc_mystic_event" class="text-xs text-zinc-400">Uncover lore, shrines, or make Offerings for Primordial entities.</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. SHOP SCREEN -->
+        <div id="screen-shop" class="absolute inset-0 z-10 flex flex-col p-6 overflow-y-auto bg-zinc-950 hidden">
+            <div class="max-w-4xl mx-auto w-full space-y-6 pb-12">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+                    <div>
+                        <h2 class="cinzel text-3xl font-bold text-amber-400"><i class="fa-solid fa-store mr-2"></i> <span data-i18n="shop_title">Merchant of the Abyss</span></h2>
+                        <p data-i18n="shop_subtitle" class="text-zinc-400 text-sm">Trade your hard-earned gold for cards, healing, or potent relics.</p>
+                    </div>
+                    <button onclick="leaveShop()" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl shadow cinzel text-sm transition">
+                        <span data-i18n="btn_leave_shop">Leave Shop</span> <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. SHOP SCREEN -->
+        <div id="screen-shop" class="absolute inset-0 z-10 flex flex-col p-6 overflow-y-auto bg-zinc-950 hidden">
+            <div class="max-w-4xl mx-auto w-full space-y-6 pb-12">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+                    <div>
+                        <h2 class="cinzel text-3xl font-bold text-amber-400"><i class="fa-solid fa-store mr-2"></i> Merchant of the Abyss</h2>
+                        <p class="text-zinc-400 text-sm">Trade your hard-earned gold for cards, healing, or potent relics.</p>
+                    </div>
+                    <button onclick="leaveShop()" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl shadow cinzel text-sm transition">
+                        Leave Shop <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Shop Services -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+                        <h3 class="cinzel font-bold text-lg text-zinc-200 border-b border-zinc-800 pb-2">Services</h3>
+                        <div class="flex items-center justify-between p-3 bg-zinc-950 rounded-xl border border-zinc-800">
+                            <div>
+                                <div class="font-bold text-sm text-red-400">Restoration Blessing</div>
+                                <div class="text-xs text-zinc-400">Recover 30 HP</div>
+                            </div>
+                            <button onclick="buyShopHeal()" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold rounded-lg text-xs border border-zinc-700 transition">
+                                45 <i class="fa-solid fa-coins"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-zinc-950 rounded-xl border border-zinc-800">
+                            <div>
+                                <div class="font-bold text-sm text-purple-400">Curse / Bad Relic Removal</div>
+                                <div class="text-xs text-zinc-400">Purge a negative relic drawback</div>
+                            </div>
+                            <button onclick="buyShopPurge()" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold rounded-lg text-xs border border-zinc-700 transition">
+                                75 <i class="fa-solid fa-coins"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Shop Relic For Sale -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+                        <h3 class="cinzel font-bold text-lg text-zinc-200 border-b border-zinc-800 pb-2">Artifact For Sale</h3>
+                        <div id="shop-relic-slot" class="p-4 bg-zinc-950 rounded-xl border border-zinc-800 flex flex-col justify-between space-y-3">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shop Cards For Sale -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+                    <h3 class="cinzel font-bold text-lg text-zinc-200 border-b border-zinc-800 pb-2">Wandering Cards</h3>
+                    <div id="shop-cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. EVENT / OFFERING MODAL SCREEN -->
+        <div id="screen-event" class="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 bg-zinc-950/95 hidden">
+            <div class="max-w-xl w-full bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl">
+                <div class="text-center space-y-2">
+                    <span id="event-tag" class="text-xs uppercase tracking-widest text-purple-400 font-bold">Mystic Enigma</span>
+                    <h2 id="event-title" class="cinzel text-2xl md:text-3xl font-bold text-white">The Shrine of Echoes</h2>
+                </div>
+                <p id="event-description" class="text-zinc-300 text-sm md:text-base leading-relaxed bg-zinc-950 p-4 rounded-xl border border-zinc-800">
+                    An ancient monolithic statue hums with forgotten resonance. Offerings left here may summon Primordial entities or curse the unwary.
+                </p>
+                <div id="event-choices-container" class="space-y-3 pt-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODALS (Deck, Relics, Lore Codex, Message Box) -->
+
+    <!-- Deck Modal -->
+    <div id="modal-deck" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-zinc-800 flex items-center justify-between">
+                <h3 class="cinzel text-xl font-bold text-white"><i class="fa-solid fa-cards text-purple-400 mr-2"></i> Expedition Deck</h3>
+                <button onclick="closeDeckModal()" class="text-zinc-400 hover:text-white p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4" id="modal-deck-grid">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Relics Modal -->
+    <div id="modal-relics" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-zinc-800 flex items-center justify-between">
+                <h3 class="cinzel text-xl font-bold text-white"><i class="fa-solid fa-gem text-purple-400 mr-2"></i> Collected Relics & Artifacts</h3>
+                <button onclick="closeRelicsModal()" class="text-zinc-400 hover:text-white p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 space-y-4" id="modal-relics-list">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Lore Codex Modal -->
+    <div id="modal-lore" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-zinc-800 flex items-center justify-between">
+                <h3 class="cinzel text-xl font-bold text-amber-400"><i class="fa-solid fa-book-open mr-2"></i> Codex of Eternia</h3>
+                <button onclick="closeLoreModal()" class="text-zinc-400 hover:text-white p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 space-y-6" id="modal-lore-content">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Synergy Guide Modal -->
+    <div id="modal-synergies" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-zinc-800 flex items-center justify-between">
+                <h3 class="cinzel text-xl font-bold text-emerald-400"><i class="fa-solid fa-fire-flame-curved mr-2"></i> Archetype Synergies</h3>
+                <button onclick="closeSynergyGuideModal()" class="text-zinc-400 hover:text-white p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 space-y-3" id="modal-synergies-content">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Message Box Modal (replacing alert) -->
+    <div id="modal-message" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-center">
+            <div id="msg-icon" class="w-12 h-12 rounded-full bg-purple-950 border border-purple-500/40 text-purple-400 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <h3 id="msg-title" class="cinzel text-xl font-bold text-white">Notice</h3>
+            <p id="msg-text" class="text-zinc-300 text-sm leading-relaxed">Message content goes here.</p>
+            <button onclick="closeMessageBox()" data-i18n="btn_continue" class="w-full py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-sm transition">
+                Continue
+            </button>
+        </div>
+    </div>
+
+    <!-- Level Up Upgrade Choice Modal -->
+    <div id="modal-level-up" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-zinc-900 border-2 border-emerald-500/50 rounded-2xl max-w-2xl w-full p-6 md:p-8 space-y-6 shadow-2xl">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-full bg-emerald-950 border border-emerald-400 text-emerald-400 flex items-center justify-center mx-auto text-2xl floating">
+                    <i class="fa-solid fa-angles-up"></i>
+                </div>
+                <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold">Ascension Reached</span>
+                <h3 id="level-up-title" class="cinzel text-3xl font-bold text-white">Level Up!</h3>
+                <p id="level-up-subtitle" class="text-zinc-400 text-sm">You gained +10 Max HP & healed 15 HP! Choose an additional permanent blessing:</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="level-up-choices">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Primordial Trial / Challenge Modal (Question, Fight, Stat Check) -->
+    <div id="modal-primordial-trial" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="bg-zinc-900 border-2 border-amber-500/60 rounded-2xl max-w-xl w-full p-6 md:p-8 space-y-5 shadow-2xl">
+            <div class="text-center space-y-2">
+                <span id="trial-type-badge" class="text-xs uppercase tracking-widest text-amber-400 font-bold">Primordial Trial</span>
+                <h3 id="trial-title" class="cinzel text-2xl md:text-3xl font-bold text-white">Trial of the Ancients</h3>
+                <p id="trial-card-preview" class="text-xs text-purple-300 font-semibold"></p>
+            </div>
+            <div id="trial-prompt-box" class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-sm text-zinc-200 space-y-2">
+                <!-- Populated dynamically -->
+            </div>
+            <div id="trial-actions" class="space-y-2.5">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Endless Mode Transition Modal (After clearing Stage 16 in Story Mode) -->
+    <div id="modal-endless-choice" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="bg-zinc-900 border-2 border-amber-500/60 rounded-2xl max-w-xl w-full p-6 md:p-8 space-y-5 shadow-2xl">
+            <div class="text-center space-y-2">
+                <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Eternal Realm Conquered</span>
+                <h3 class="cinzel text-3xl font-bold text-white">Ascend to Endless Mode?</h3>
+                <p id="endless-prompt-text" class="text-zinc-400 text-sm">You have defeated the Primordial Architect! Continue into Endless Mode with your current deck, relics, and stats against infinitely scaling foes—or claim victory now.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <button onclick="enterEndlessLoop()" class="py-3.5 px-5 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white font-bold rounded-xl shadow-lg cinzel text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-infinity"></i> Enter Endless Loop
+                </button>
+                <button onclick="finishStoryVictory()" class="py-3.5 px-5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold rounded-xl border border-zinc-700 text-sm transition">
+                    End Run & Claim Glory
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT GAME ENGINE -->
+    <script>
+        /* -------------------------------------------------------------------------
+           MULTI-LANGUAGE LOCALIZATION (EN, ID, ES, JA)
+        -------------------------------------------------------------------------- */
+        const I18N = {
+            en: {
+                btn_synergies: "Synergies",
+                btn_deck: "Deck",
+                btn_relics: "Relics",
+                btn_lore: "Lore Codex",
+                menu_subtitle: "Forge your deck, ally with the Cult of Elements, and conquer Primordial Trials across shattered realms.",
+                btn_story_mode: "Story Mode (20 Stages)",
+                btn_endless_mode: "Endless Mode",
+                btn_codex_lore: "Codex & Lore",
+                map_title: "Choose Your Path",
+                map_subtitle: "Select the next node to advance your expedition through the shattered realms.",
+                stage_progression: "STAGE PROGRESSION",
+                combat_select_target: "Click an enemy to select your target",
+                label_synergies: "Synergies",
+                label_energy: "Energy",
+                btn_end_turn: "End Turn",
+                label_draw_pile: "Draw Pile",
+                label_discard_pile: "Discard Pile",
+                victory_achieved: "Victory Achieved",
+                choose_spoils: "Choose Your Spoils",
+                spoils_subtitle: "Select one path forward to claim your reward, explore an event, or rescue an ally.",
+                btn_claim_loot: "Claim Loot",
+                desc_claim_loot: "Gain gold, relics (with pros/cons), or rare Primordial cards.",
+                btn_rescue_ally: "Rescue Ally",
+                desc_rescue_ally: "Encounter trapped wanderers and recruit powerful card allies into your deck.",
+                btn_mystic_event: "Mystic Event",
+                desc_mystic_event: "Uncover lore, shrines, or make Offerings for Primordial entities.",
+                shop_title: "Merchant of the Abyss",
+                shop_subtitle: "Trade your hard-earned gold for cards, healing, or potent relics.",
+                btn_leave_shop: "Leave Shop",
+                btn_continue: "Continue",
+                stage_label: "Stage",
+                of_label: "of",
+                select_path_btn: "Select Path",
+                path_boss_title: "Boss Encounter",
+                path_boss_desc: "Face the floor sovereign in lethal combat.",
+                path_shop_title: "Merchant Shop",
+                path_shop_desc: "Spend gold on cards, relics, and healing.",
+                path_danger_title: "Dangerous Path",
+                path_danger_desc: "Risk a tough skirmish for greater spoils.",
+                path_event_title: "Mystic Shrine",
+                path_event_desc: "Encounter wanderers, shrines, and offerings.",
+                path_ambush_title: "Prowler Ambush",
+                path_ambush_desc: "Engage a lurking adversary.",
+                path_fight_title: "Standard Skirmish",
+                path_fight_desc: "Combat a hostile wanderer.",
+                path_shroud_title: "Shrouded Path",
+                path_shroud_desc: "Explore an unknown event trail.",
+                spare_label: "Spare",
+                unsparable_label: "Unsparable",
+                block_label: "Block",
+                lang_switched_title: "Language Updated",
+                lang_switched_msg: "Game language has been set to English."
+            },
+            id: {
+                btn_synergies: "Sinergi",
+                btn_deck: "Dek Kartu",
+                btn_relics: "Relik",
+                btn_lore: "Kitab Lore",
+                menu_subtitle: "Tempa dek kartumu, beraliansi dengan Sekte Elemen, dan taklukkan Ujian Primordial di alam yang hancur.",
+                btn_story_mode: "Mode Cerita (20 Tahap)",
+                btn_endless_mode: "Mode Tanpa Batas",
+                btn_codex_lore: "Kitab & Sejarah",
+                map_title: "Pilih Jalurmu",
+                map_subtitle: "Pilih titik tujuan berikutnya untuk melanjutkan ekspedisimu.",
+                stage_progression: "PROGRES TAHAP",
+                combat_select_target: "Klik musuh untuk memilih target serangan",
+                label_synergies: "Sinergi",
+                label_energy: "Energi",
+                btn_end_turn: "Akhiri Giliran",
+                label_draw_pile: "Tumpukan Ambil",
+                label_discard_pile: "Tumpukan Buang",
+                victory_achieved: "Kemenangan Diraih",
+                choose_spoils: "Pilih Harta Rampasan",
+                spoils_subtitle: "Pilih satu jalur untuk mengklaim hadiah, menjelajahi peristiwa, atau menyelamatkan sekutu.",
+                btn_claim_loot: "Ambil Jarahan",
+                desc_claim_loot: "Dapatkan emas, relik (dengan kelebihan/kekurangan), atau kartu Primordial langka.",
+                btn_rescue_ally: "Selamatkan Sekutu",
+                desc_rescue_ally: "Temui pengembara yang terjebak dan rekrut kartu sekutu kuat ke dalam dekmu.",
+                btn_mystic_event: "Peristiwa Mistik",
+                desc_mystic_event: "Ungkap sejarah, kuil kuno, atau berikan Persembahan untuk entitas Primordial.",
+                shop_title: "Pedagang Jurang Abyss",
+                shop_subtitle: "Tukarkan emasmu dengan kartu baru, pemulihan HP, atau relik kuno.",
+                btn_leave_shop: "Tinggalkan Toko",
+                btn_continue: "Lanjutkan",
+                stage_label: "Tahap",
+                of_label: "dari",
+                select_path_btn: "Pilih Jalur",
+                path_boss_title: "Pertarungan Bos",
+                path_boss_desc: "Hadapi penguasa lantai dalam pertarungan mematikan.",
+                path_shop_title: "Toko Pedagang",
+                path_shop_desc: "Belanjakan emas untuk kartu, relik, dan pemulihan.",
+                path_danger_title: "Jalur Berbahaya",
+                path_danger_desc: "Ambil risiko pertempuran berat demi jarahan lebih besar.",
+                path_event_title: "Kuil Mistik",
+                path_event_desc: "Temui pengembara misterius, kuil, dan persembahan.",
+                path_ambush_title: "Sergapan Musuh",
+                path_ambush_desc: "Lawan musuh yang mengintai di kegelapan.",
+                path_fight_title: "Pertempuran Standar",
+                path_fight_desc: "Bertarung melawan pengembara yang bermusuhan.",
+                path_shroud_title: "Jalur Berkabut",
+                path_shroud_desc: "Jelajahi jejak peristiwa misterius yang belum diketahui.",
+                spare_label: "Ampuni",
+                unsparable_label: "Tak Bisa Diampuni",
+                block_label: "Perisai",
+                lang_switched_title: "Bahasa Diubah",
+                lang_switched_msg: "Bahasa permainan telah diubah ke Bahasa Indonesia."
+            },
+            es: {
+                btn_synergies: "Sinergias",
+                btn_deck: "Mazo",
+                btn_relics: "Reliquias",
+                btn_lore: "Códice",
+                menu_subtitle: "Forja tu mazo, alíate con el Culto Elemental y supera las Pruebas Primordiales.",
+                btn_story_mode: "Modo Historia (20 Etapas)",
+                btn_endless_mode: "Modo Infinito",
+                btn_codex_lore: "Códice e Historia",
+                map_title: "Elige Tu Camino",
+                map_subtitle: "Selecciona el siguiente nodo para avanzar en tu expedición.",
+                stage_progression: "PROGRESO DE ETAPA",
+                combat_select_target: "Haz clic en un enemigo para fijar tu objetivo",
+                label_synergies: "Sinergias",
+                label_energy: "Energía",
+                btn_end_turn: "Terminar Turno",
+                label_draw_pile: "Mazo de Robo",
+                label_discard_pile: "Descarte",
+                victory_achieved: "Victoria Lograda",
+                choose_spoils: "Elige Tu Botín",
+                spoils_subtitle: "Selecciona una recompensa, explora un evento o rescata a un aliado.",
+                btn_claim_loot: "Reclamar Botín",
+                desc_claim_loot: "Obtén oro, reliquias o cartas Primordiales raras.",
+                btn_rescue_ally: "Rescatar Aliado",
+                desc_rescue_ally: "Recluta poderosas cartas de aliados para tu mazo.",
+                btn_mystic_event: "Evento Místico",
+                desc_mystic_event: "Descubre historia antigua o haz Ofrendas Primordiales.",
+                shop_title: "Mercader del Abismo",
+                shop_subtitle: "Intercambia tu oro por cartas, curación o reliquias.",
+                btn_leave_shop: "Salir de la Tienda",
+                btn_continue: "Continuar",
+                stage_label: "Etapa",
+                of_label: "de",
+                select_path_btn: "Elegir Camino",
+                path_boss_title: "Encuentro con Jefe",
+                path_boss_desc: "Enfrenta al soberano del piso en combate mortal.",
+                path_shop_title: "Tienda del Mercader",
+                path_shop_desc: "Gasta oro en cartas, reliquias y curación.",
+                path_danger_title: "Camino Peligroso",
+                path_danger_desc: "Arriésgate en un combate duro por mayor botín.",
+                path_event_title: "Santuario Místico",
+                path_event_desc: "Encuentra viajeros, santuarios y ofrendas.",
+                path_ambush_title: "Emboscada",
+                path_ambush_desc: "Enfrenta a un adversario acechante.",
+                path_fight_title: "Escaramuza Estándar",
+                path_fight_desc: "Combate contra un enemigo hostil.",
+                path_shroud_title: "Sendero Oculto",
+                path_shroud_desc: "Explora un rastro de eventos desconocidos.",
+                spare_label: "Perdonar",
+                unsparable_label: "Inmisericorde",
+                block_label: "Escudo",
+                lang_switched_title: "Idioma Actualizado",
+                lang_switched_msg: "El idioma del juego se ha cambiado a Español."
+            },
+            ja: {
+                btn_synergies: "シナジー",
+                btn_deck: "デッキ",
+                btn_relics: "レリック",
+                btn_lore: "伝承録",
+                menu_subtitle: "デッキを鍛え、元素教団と共闘し、太古の試練を乗り越えよ。",
+                btn_story_mode: "ストーリー (全20ステージ)",
+                btn_endless_mode: "エンドレスモード",
+                btn_codex_lore: "伝承と記録",
+                map_title: "進路を選択",
+                map_subtitle: "次のノードを選んで遠征を進めましょう。",
+                stage_progression: "ステージ進行度",
+                combat_select_target: "敵をクリックしてターゲットを選択",
+                label_synergies: "シナジー",
+                label_energy: "エナジー",
+                btn_end_turn: "ターン終了",
+                label_draw_pile: "山札",
+                label_discard_pile: "捨て札",
+                victory_achieved: "勝利！",
+                choose_spoils: "戦利品を選択",
+                spoils_subtitle: "報酬の獲得、イベント探索、または仲間の救出を選択してください。",
+                btn_claim_loot: "戦利品を獲得",
+                desc_claim_loot: "ゴールド、レリック、または希少な太古のカードを入手します。",
+                btn_rescue_ally: "仲間を救出",
+                desc_rescue_ally: "囚われた旅人を助け、強力な仲間カードをデッキに加えます。",
+                btn_mystic_event: "神秘のイベント",
+                desc_mystic_event: "古代の伝承を解き明かすか、太古の存在に捧げ物をします。",
+                shop_title: "深淵の商人",
+                shop_subtitle: "ゴールドを使ってカード、回復、レリックを購入できます。",
+                btn_leave_shop: "店を出る",
+                btn_continue: "続ける",
+                stage_label: "ステージ",
+                of_label: "/",
+                select_path_btn: "道を選ぶ",
+                path_boss_title: "ボス戦",
+                path_boss_desc: "階層の支配者との死闘に挑みます。",
+                path_shop_title: "商人の店",
+                path_shop_desc: "ゴールドでカードやレリック、回復を購入します。",
+                path_danger_title: "危険な道",
+                path_danger_desc: "強敵に挑み、より多くの報酬を狙います。",
+                path_event_title: "神秘の祠",
+                path_event_desc: "旅人との出会いや捧げ物の儀式を行います。",
+                path_ambush_title: "待ち伏せ",
+                path_ambush_desc: "潜む敵と交戦します。",
+                path_fight_title: "通常戦闘",
+                path_fight_desc: "敵対する放浪者と戦います。",
+                path_shroud_title: "霧の細道",
+                path_shroud_desc: "未知のイベントルートを探索します。",
+                spare_label: "見逃す",
+                unsparable_label: "説得不可",
+                block_label: "ブロック",
+                lang_switched_title: "言語を変更しました",
+                lang_switched_msg: "ゲームの言語を日本語に設定しました。"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+        }
+
+        function setLanguage(langCode) {
+            if (!I18N[langCode]) return;
+            currentLang = langCode;
+            document.documentElement.lang = langCode;
+            applyTranslations();
+            updateHeader();
+            if (gameState.currentScreen === 'map') renderMap();
+            if (gameState.currentScreen === 'combat') updateCombatUI();
+            if (gameState.currentScreen === 'shop') renderShop();
+            showMessage(t('lang_switched_title'), t('lang_switched_msg'));
+        }
+
+        function applyTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key) el.innerText = t(key);
+            });
+        }
+
+        /* -------------------------------------------------------------------------
+           GAME STATE & CONFIGURATION
+        -------------------------------------------------------------------------- */
+        const GAME_CONFIG = {
+            maxStages: 20
+        };
+
+        let gameState = {
+            currentScreen: 'menu', // menu, map, combat, post-fight, shop, event
+            isEndless: false,
+            endlessLoop: 0,
+            totalStagesCleared: 0,
+            stage: 1,
+            level: 1,
+            xp: 0,
+            maxXp: 50,
+            bonusAttackDmg: 0,
+            bonusBlockVal: 0,
+            hp: 80,
+            maxHp: 80,
+            block: 0,
+            energy: 3,
+            maxEnergy: 3,
+            gold: 100,
+            deck: [],
+            drawPile: [],
+            hand: [],
+            discardPile: [],
+            relics: [],
+            enemies: [],
+            selectedEnemyIndex: 0,
+            turnTagsPlayed: [],
+            triggeredSynergiesThisTurn: [],
+            talkingCard: null,
+            isPrimordialTrialFight: false,
+            pendingPrimordialCard: null,
+            pendingTrialSource: null,
+            mapNodes: [],
+            loreUnlocked: {
+                enemy: {},
+                ally: {},
+                primordial: {}
+            }
+        };
+
+        /* -------------------------------------------------------------------------
+           CARDS, SYNERGIES, RIDDLES & RELICS DATABASE
+        -------------------------------------------------------------------------- */
+        const SYNERGY_RULES = [
+            {
+                name: 'Vanguard Phalanx',
+                tag: 'Vanguard',
+                mode: 'turn',
+                reqCount: 2,
+                icon: 'fa-shield-halved',
+                desc: 'Play 2 Vanguard cards in a single turn: Gain +8 Block and deal 4 damage to all enemies.',
+                trigger: () => {
+                    gameState.block += 8;
+                    damageAllEnemies(4);
+                    checkTalkingCardDialogue("Vanguard Phalanx triggered! +8 Block & 4 AoE DMG!");
+                }
+            },
+            {
+                name: 'Arcane Surge',
+                tag: 'Arcana',
+                mode: 'turn',
+                reqCount: 2,
+                icon: 'fa-wand-sparkles',
+                desc: 'Play 2 Arcana cards in a single turn: Refund +1 Energy and draw 1 card.',
+                trigger: () => {
+                    gameState.energy += 1;
+                    drawCards(1);
+                    checkTalkingCardDialogue("Arcane Surge triggered! +1 Energy & +1 Card!");
+                }
+            },
+            {
+                name: 'Shadow Ambush',
+                tag: 'Shadow',
+                mode: 'turn',
+                reqCount: 2,
+                icon: 'fa-user-ninja',
+                desc: 'Play 2 Shadow cards in a single turn: Strike your selected target for 9 bonus damage & heal 3 HP.',
+                trigger: () => {
+                    let target = getValidTargetEnemy();
+                    if (target) target.hp = Math.max(0, target.hp - 9);
+                    gameState.hp = Math.min(gameState.maxHp, gameState.hp + 3);
+                    checkTalkingCardDialogue("Shadow Ambush triggered! 9 Bonus DMG & +3 HP!");
+                }
+            },
+            {
+                name: 'Ancient Resonance',
+                tag: 'Primordial',
+                mode: 'hand',
+                reqCount: 2,
+                icon: 'fa-dragon',
+                desc: 'Hold 2+ Primordial cards in hand: All damaging cards deal +5 bonus damage.'
+            },
+            {
+                name: 'Scholar Epiphany',
+                tag: 'Lore',
+                mode: 'turn',
+                reqCount: 2,
+                icon: 'fa-book-open',
+                desc: 'Play 2 Lore cards in a single turn: Draw 2 cards and gain +6 Block.',
+                trigger: () => {
+                    drawCards(2);
+                    gameState.block += 6;
+                    checkTalkingCardDialogue("Scholar Epiphany! +2 Cards & +6 Block!");
+                }
+            }
+        ];
+
+        const PRIMORDIAL_RIDDLES = [
+            {
+                question: "I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?",
+                options: ["A Map", "A Dream", "A Cloud"],
+                correctIndex: 0
+            },
+            {
+                question: "The more of me you take, the more you leave behind. What am I?",
+                options: ["Gold Coins", "Footsteps", "Shadows"],
+                correctIndex: 1
+            },
+            {
+                question: "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?",
+                options: ["A Ghost", "An Echo", "A Bell"],
+                correctIndex: 1
+            },
+            {
+                question: "I can devour all things: birds, beasts, trees, and flowers; I gnaw iron and grind hard stones to meal. What am I?",
+                options: ["Time", "Rust", "Magma"],
+                correctIndex: 0
+            }
+        ];
+
+        const BASE_DECK = [
+            { id: 'c_strike', name: 'Iron Slash', type: 'attack', tag: 'Vanguard', target: 'single', cost: 1, val: 6, desc: 'Deal 6 damage to target enemy.', rarity: 'common', icon: 'fa-sword' },
+            { id: 'c_strike', name: 'Iron Slash', type: 'attack', tag: 'Vanguard', target: 'single', cost: 1, val: 6, desc: 'Deal 6 damage to target enemy.', rarity: 'common', icon: 'fa-sword' },
+            { id: 'c_strike', name: 'Iron Slash', type: 'attack', tag: 'Vanguard', target: 'single', cost: 1, val: 6, desc: 'Deal 6 damage to target enemy.', rarity: 'common', icon: 'fa-sword' },
+            { id: 'c_defend', name: 'Oak Shield', type: 'skill', tag: 'Vanguard', target: 'self', cost: 1, val: 5, desc: 'Gain 5 Block.', rarity: 'common', icon: 'fa-shield' },
+            { id: 'c_defend', name: 'Oak Shield', type: 'skill', tag: 'Vanguard', target: 'self', cost: 1, val: 5, desc: 'Gain 5 Block.', rarity: 'common', icon: 'fa-shield' },
+            { id: 'c_defend', name: 'Oak Shield', type: 'skill', tag: 'Vanguard', target: 'self', cost: 1, val: 5, desc: 'Gain 5 Block.', rarity: 'common', icon: 'fa-shield' },
+            { id: 'c_spark', name: 'Aether Bolt', type: 'attack', tag: 'Arcana', target: 'single', cost: 1, val: 7, desc: 'Deal 7 arcane damage.', rarity: 'common', icon: 'fa-bolt' },
+            { id: 'c_shadow_jab', name: 'Dusk Shiv', type: 'attack', tag: 'Shadow', target: 'single', cost: 0, val: 3, desc: 'Deal 3 quick shadow damage.', rarity: 'common', icon: 'fa-dagger' },
+            { id: 'c_talking_wisp', name: 'Chatty Wisp', type: 'talking', tag: 'Arcana', target: 'single', cost: 1, val: 5, desc: 'Deals 5 damage & comments on battle!', rarity: 'special', icon: 'fa-ghost', talk: 'Ooh, shiny enemies! Let us zap them!' },
+            { id: 'c_neutral_lore', name: 'Tattered Tome', type: 'neutral', tag: 'Lore', target: 'self', cost: 1, val: 0, desc: 'Draw 1 card & reveal hidden lore.', rarity: 'neutral', icon: 'fa-book' }
+        ];
+
+        const ALL_CARDS_POOL = [
+            ...BASE_DECK,
+            // Vanguard Cards
+            { id: 'c_cleave', name: 'Whirlwind Cleave', type: 'attack', tag: 'Vanguard', target: 'aoe', cost: 2, val: 8, desc: 'Deal 8 damage to ALL enemies.', rarity: 'uncommon', icon: 'fa-tornado' },
+            { id: 'c_shield_bash', name: 'Shield Bash', type: 'attack', tag: 'Vanguard', target: 'single', cost: 1, val: 5, desc: 'Deal 5 damage & gain 5 Block.', rarity: 'common', icon: 'fa-shield-halved' },
+            { id: 'c_war_banner', name: 'War Banner', type: 'skill', tag: 'Vanguard', target: 'self', cost: 1, val: 7, desc: 'Gain 7 Block and draw 1 card.', rarity: 'uncommon', icon: 'fa-flag' },
+            { id: 'c_colossus_crush', name: 'Colossus Crush', type: 'attack', tag: 'Vanguard', target: 'single', cost: 2, val: 15, desc: 'Deal 15 heavy damage to 1 enemy.', rarity: 'uncommon', icon: 'fa-hammer' },
+            { id: 'c_bulwark_stance', name: 'Bulwark Stance', type: 'skill', tag: 'Vanguard', target: 'self', cost: 2, val: 14, desc: 'Gain 14 Block.', rarity: 'common', icon: 'fa-chess-rook' },
+            // Arcana Cards
+            { id: 'c_arcane_nova', name: 'Arcane Nova', type: 'attack', tag: 'Arcana', target: 'aoe', cost: 2, val: 9, desc: 'Blast ALL enemies for 9 arcane damage.', rarity: 'uncommon', icon: 'fa-burst' },
+            { id: 'c_mana_siphon', name: 'Mana Siphon', type: 'skill', tag: 'Arcana', target: 'self', cost: 0, val: 3, desc: 'Gain 3 Block and draw 1 card.', rarity: 'uncommon', icon: 'fa-sparkles' },
+            { id: 'c_starlight_lance', name: 'Starlight Lance', type: 'attack', tag: 'Arcana', target: 'single', cost: 1, val: 9, desc: 'Pierce target for 9 astral damage.', rarity: 'common', icon: 'fa-meteor' },
+            { id: 'c_aether_meditate', name: 'Aether Meditate', type: 'skill', tag: 'Arcana', target: 'self', cost: 1, val: 8, desc: 'Gain 8 Block.', rarity: 'common', icon: 'fa-om' },
+            // Shadow Cards
+            { id: 'c_venom_fan', name: 'Fan of Knives', type: 'attack', tag: 'Shadow', target: 'aoe', cost: 1, val: 5, desc: 'Strike ALL enemies for 5 damage.', rarity: 'uncommon', icon: 'fa-khanda' },
+            { id: 'c_soul_reap', name: 'Soul Reap', type: 'attack', tag: 'Shadow', target: 'single', cost: 2, val: 12, desc: 'Deal 12 damage and heal 5 HP.', rarity: 'uncommon', icon: 'fa-skull' },
+            { id: 'c_smoke_veil', name: 'Smoke Veil', type: 'skill', tag: 'Shadow', target: 'self', cost: 1, val: 6, desc: 'Gain 6 Block & deal 3 AoE damage.', rarity: 'common', icon: 'fa-smog' },
+            { id: 'c_dagger_storm', name: 'Dagger Storm', type: 'attack', tag: 'Shadow', target: 'aoe', cost: 2, val: 10, desc: 'Slice ALL enemies for 10 shadow damage.', rarity: 'uncommon', icon: 'fa-blades' },
+            { id: 'c_shadow_step', name: 'Shadow Step', type: 'attack', tag: 'Shadow', target: 'single', cost: 0, val: 4, desc: 'Deal 4 agile damage for 0 Energy.', rarity: 'common', icon: 'fa-shoe-prints' },
+            // Talking Cards
+            { id: 'c_talking_blade', name: 'Egoistic Greatsword', type: 'talking', tag: 'Vanguard', target: 'single', cost: 2, val: 14, desc: 'Deals 14 damage. Loves bragging.', rarity: 'special', icon: 'fa-khanda', talk: 'Behold my magnificent edge! None can withstand me!' },
+            { id: 'c_talking_crow', name: 'Sarcastic Raven', type: 'talking', tag: 'Shadow', target: 'single', cost: 1, val: 6, desc: 'Deals 6 damage & draws 1 card.', rarity: 'special', icon: 'fa-crow', talk: 'Caw! Is that really your strategy? Bold choice, human.' },
+            { id: 'c_talking_mirror', name: 'Cursed Hand-Mirror', type: 'talking', tag: 'Lore', target: 'self', cost: 1, val: 8, desc: 'Grants 8 Block and critiques your posture.', rarity: 'special', icon: 'fa-mirror', talk: 'Darling, your guard is sloppy—let me reflect that blow!' },
+            // Neutral Lore Cards
+            { id: 'c_neutral_chronicle', name: 'Chronicle of Kings', type: 'neutral', tag: 'Lore', target: 'self', cost: 1, val: 0, desc: 'Draw 2 cards & unlock lore.', rarity: 'neutral', icon: 'fa-scroll' },
+            { id: 'c_neutral_shrine', name: 'Astral Tablet', type: 'neutral', tag: 'Lore', target: 'self', cost: 0, val: 0, desc: 'Heal 5 HP, draw 1 card & unlock lore.', rarity: 'neutral', icon: 'fa-monument' },
+            { id: 'c_neutral_atlas', name: 'Bestiary Atlas', type: 'neutral', tag: 'Lore', target: 'single', cost: 1, val: 0, desc: 'Gain 3 Block, draw 1 card & study foe.', rarity: 'neutral', icon: 'fa-compass' },
+            { id: 'c_neutral_codex', name: 'Codex of the Ancients', type: 'neutral', tag: 'Lore', target: 'self', cost: 1, val: 0, desc: 'Draw 2 cards & reveal primordial secrets.', rarity: 'neutral', icon: 'fa-book-atlas' },
+            // Recruitable Ally Cards (Obtained through Rescue, Events, or Sparing)
+            { id: 'c_ally_knight', name: 'Sir Cedric (Ally)', type: 'ally', tag: 'Vanguard', target: 'single', cost: 2, val: 11, desc: 'Ally: Deals 11 damage & grants 4 Block.', rarity: 'ally', icon: 'fa-user-shield', talk: 'My shield stands with you, friend!' },
+            { id: 'c_ally_archer', name: 'Lyra Swiftbow (Ally)', type: 'ally', tag: 'Shadow', target: 'aoe', cost: 1, val: 7, desc: 'Ally: Volleys arrows at ALL enemies for 7 damage.', rarity: 'ally', icon: 'fa-bow-arrow', talk: 'Arrows away! Keep them pinned!' },
+            { id: 'c_ally_paladin', name: 'Sister Elena (Ally)', type: 'ally', tag: 'Vanguard', target: 'self', cost: 1, val: 9, desc: 'Ally: Grants 9 Block and heals 4 HP.', rarity: 'ally', icon: 'fa-hand-holding-medical', talk: 'Light mend your wounds!' },
+            { id: 'c_ally_archmage', name: 'Magus Thorne (Ally)', type: 'ally', tag: 'Arcana', target: 'single', cost: 2, val: 13, desc: 'Ally: Deals 13 damage & draws 1 card.', rarity: 'ally', icon: 'fa-hat-wizard', talk: 'By the astral weave, be undone!' },
+            { id: 'c_ally_ronin', name: 'Kaze the Exile (Ally)', type: 'ally', tag: 'Shadow', target: 'single', cost: 1, val: 10, desc: 'Ally: Strikes swiftly for 10 damage.', rarity: 'ally', icon: 'fa-user-ninja', talk: 'One blade, one purpose.' },
+            // Endless-Exclusive Cards & Allies
+            { id: 'c_endless_rift_cleave', name: 'Infinity Rend', type: 'attack', tag: 'Vanguard', target: 'aoe', cost: 2, val: 13, endlessOnly: true, desc: 'Endless: Cleaves ALL foes for 13 damage & grants 6 Block.', rarity: 'uncommon', icon: 'fa-infinity' },
+            { id: 'c_endless_singularity', name: 'Singularity Burst', type: 'attack', tag: 'Arcana', target: 'aoe', cost: 2, val: 15, endlessOnly: true, desc: 'Endless: Collapses space on ALL foes for 15 damage.', rarity: 'uncommon', icon: 'fa-atom' },
+            { id: 'c_endless_void_harvest', name: 'Abyssal Execution', type: 'attack', tag: 'Shadow', target: 'single', cost: 1, val: 14, endlessOnly: true, desc: 'Endless: Deals 14 damage & heals 7 HP.', rarity: 'uncommon', icon: 'fa-skull-crossbones' },
+            { id: 'c_endless_eternal_ward', name: 'Timeless Bastion', type: 'skill', tag: 'Vanguard', target: 'self', cost: 1, val: 14, endlessOnly: true, desc: 'Endless: Grants 14 Block & draws 1 card.', rarity: 'uncommon', icon: 'fa-shield-halved' },
+            { id: 'c_endless_ally_valkyrie', name: 'Valkyrie Seraphina', type: 'ally', tag: 'Vanguard', target: 'aoe', cost: 2, val: 14, endlessOnly: true, desc: 'Endless Ally: Smites ALL foes for 14 damage & grants 8 Block.', rarity: 'ally', icon: 'fa-feather-pointed', talk: 'Across infinite loops, my wings shield the worthy!' },
+            { id: 'c_endless_ally_chronomancer', name: 'Chronomancer Kael', type: 'ally', tag: 'Arcana', target: 'single', cost: 1, val: 12, endlessOnly: true, desc: 'Endless Ally: Deals 12 damage, draws 1 card & heals 5 HP.', rarity: 'ally', icon: 'fa-hourglass-half', talk: 'I have seen a thousand timelines—in this one, we triumph!' },
+            { id: 'c_endless_ally_reaper', name: 'Dreadwarden Nyx', type: 'ally', tag: 'Shadow', target: 'aoe', cost: 2, val: 14, endlessOnly: true, desc: 'Endless Ally: Reaps ALL enemies for 14 Shadow damage & heals 6 HP.', rarity: 'ally', icon: 'fa-scythe', talk: 'Even endless nightmares fear the shadow that hunts them.' },
+            { id: 'c_endless_ally_oracle', name: 'Starweaver Orianna', type: 'ally', tag: 'Lore', target: 'self', cost: 1, val: 12, endlessOnly: true, desc: 'Endless Ally: Grants 12 Block, draws 2 cards & strips enemy armor.', rarity: 'ally', icon: 'fa-star-and-crescent', talk: 'The constellations shift in your favor across every loop!' },
+
+            // CULT OF ELEMENTS RECRUITABLE ALLY CARDS (Granted when allied with the Cult of Elements!)
+            { id: 'c_cult_ally_pyre', name: 'Ignis Initiate', type: 'ally', tag: 'Arcana', target: 'aoe', cost: 2, val: 14, desc: 'Cult Ally: Unleashes sacred fire on ALL foes for 14 damage.', rarity: 'ally', icon: 'fa-fire-flame-curved', talk: 'The Flame recognizes its chosen bearer!' },
+            { id: 'c_cult_ally_tide', name: 'Tidecaller Maren', type: 'ally', tag: 'Arcana', target: 'self', cost: 1, val: 11, desc: 'Cult Ally: Grants 11 Block, heals 6 HP & draws 1 card.', rarity: 'ally', icon: 'fa-water', talk: 'The depths shield our sworn kin.' },
+            { id: 'c_cult_ally_gale', name: 'Zephyr Blade', type: 'ally', tag: 'Shadow', target: 'single', cost: 1, val: 13, desc: 'Cult Ally: Strikes swiftly for 13 damage and refunds 1 Energy.', rarity: 'ally', icon: 'fa-wind', talk: 'Swift as the storm, we strike together.' },
+            { id: 'c_cult_ally_terra', name: 'Stonewarden Korg', type: 'ally', tag: 'Vanguard', target: 'single', cost: 2, val: 15, desc: 'Cult Ally: Deals 15 earth damage & grants 10 Block.', rarity: 'ally', icon: 'fa-mountain', talk: 'Unbreakable as the bedrock beneath us.' },
+
+            // PRIMORDIAL CARDS (Loot & Offerings only — requires passing a Primordial Trial!)
+            { id: 'c_primordial_clock', name: 'Chronos Gear', type: 'primordial', tag: 'Primordial', target: 'aoe', cost: 2, val: 16, desc: 'Primordial Artifact: Deals 16 AoE damage to all foes.', rarity: 'primordial', icon: 'fa-clock', talk: 'Time bends to my silent ticking.' },
+            { id: 'c_primordial_monolith', name: 'Eternia Monolith', type: 'primordial', tag: 'Primordial', target: 'self', cost: 2, val: 18, desc: 'Primordial Being: Grants 18 Block & heals 8 HP.', rarity: 'primordial', icon: 'fa-chess-rook', talk: 'I stood before the stars were lit.' },
+            { id: 'c_primordial_phoenix', name: 'Solaris Feather', type: 'primordial', tag: 'Primordial', target: 'aoe', cost: 1, val: 12, desc: 'Primordial Relic: Deals 12 AoE fire damage & heals 6 HP.', rarity: 'primordial', icon: 'fa-fire-flame-curved', talk: 'From cinders of epochs past, I burn anew.' },
+            { id: 'c_primordial_sovereign', name: 'Cinder Sovereign', type: 'primordial', tag: 'Primordial', target: 'single', cost: 3, val: 26, desc: 'Primordial Titan: Obliterates 1 enemy for 26 damage.', rarity: 'primordial', icon: 'fa-crown', talk: 'Kneel before the first flame of creation.' },
+            { id: 'c_primordial_crown', name: 'Crown of First Kings', type: 'primordial', tag: 'Primordial', target: 'self', cost: 1, val: 12, desc: 'Primordial Relic: Grants 12 Block & +10 bonus armor.', rarity: 'primordial', icon: 'fa-gem', talk: 'Empires rise and crumble beneath my gold.' }
+        ];
+
+        const RELICS_POOL = [
+            // Standard Relics (Situational Advantage & Disadvantage)
+            { id: 'relic_berserk', name: 'Crimson Blood Ruby', icon: 'fa-gem', perk: '+2 Max Energy every turn', drawback: 'Lose 3 HP at the start of each turn' },
+            { id: 'relic_shield', name: 'Aegis of the Fallen', icon: 'fa-shield', perk: 'Start every combat with +10 Block', drawback: '-15 Max HP when equipped' },
+            { id: 'relic_void', name: 'Void Prism', icon: 'fa-cube', perk: 'Draw +1 extra card at the start of every turn', drawback: 'Take 1 DMG per unplayed card at turn end' },
+            { id: 'relic_greed', name: 'Gilded Idol of Midas', icon: 'fa-coins', perk: 'Double Gold rewards from victorious battles', drawback: 'All shop items cost more & attract greedy foes' },
+
+            // Cult of Elements Relics (Determine Ally vs. Rival status with Cult encounters!)
+            { id: 'relic_cult_ember', name: 'Ember Crest of the Pyre', icon: 'fa-fire', cultElement: 'Fire', opposesElement: 'Water', perk: '+3 DMG on Arcana cards & allies with Fire/Wind/Earth Cultists', drawback: 'Water Cultists become Unsparable rivals (+2 ATK)' },
+            { id: 'relic_cult_tidal', name: 'Tidal Chalice of the Deep', icon: 'fa-water', cultElement: 'Water', opposesElement: 'Fire', perk: 'Heal +4 HP after every victory & allies with Water/Wind/Earth Cultists', drawback: 'Fire Cultists become Unsparable rivals (+2 ATK)' },
+            { id: 'relic_cult_tempest', name: 'Tempest Feather of Zephyr', icon: 'fa-wind', cultElement: 'Wind', opposesElement: 'Earth', perk: 'Draw +1 extra card on Turn 1 & allies with Wind/Fire/Water Cultists', drawback: 'Earth Cultists become Unsparable rivals (+2 ATK)' },
+            { id: 'relic_cult_terra', name: 'Terra Idol of the Bedrock', icon: 'fa-mountain', cultElement: 'Earth', opposesElement: 'Wind', perk: 'Start combat with +8 Block & allies with Earth/Fire/Water Cultists', drawback: 'Wind Cultists become Unsparable rivals (+2 ATK)' },
+
+            // Endless Mode Exclusive Relics
+            { id: 'relic_endless_hourglass', name: 'Ouroboros Hourglass', icon: 'fa-hourglass', endlessOnly: true, perk: 'Endless: +4 bonus damage on all attacks', drawback: '-25% Block gained from skill cards' },
+            { id: 'relic_endless_crown', name: 'Crown of Infinite Loops', icon: 'fa-crown', endlessOnly: true, perk: 'Endless: +1 Max Energy and +15 Max HP immediately', drawback: 'Enemies deal +2 bonus damage each turn' },
+            { id: 'relic_endless_heart', name: 'Abyssal Starheart', icon: 'fa-heart-pulse', endlessOnly: true, perk: 'Endless: Start every combat with +15 Block & +1 extra card draw', drawback: 'Costs 15 Gold at the start of each battle' },
+            { id: 'relic_endless_catalyst', name: 'Paradox Catalyst', icon: 'fa-atom', endlessOnly: true, perk: 'Endless: Gain +6 Block whenever you play an Ally or Primordial card', drawback: '-10 Max HP when equipped' }
+        ];
+
+        function getAvailableCardPool() {
+            return ALL_CARDS_POOL.filter(c => !c.endlessOnly || gameState.isEndless);
+        }
+
+        function getAvailableRelicPool() {
+            return RELICS_POOL.filter(r => (!r.endlessOnly || gameState.isEndless) && !gameState.relics.some(owned => owned.id === r.id));
+        }
+
+        // Helper: Evaluate Cult of Elements stance based on player's equipped relics
+        function evaluateCultAllegiance(enemyTemplate) {
+            if (!enemyTemplate || !enemyTemplate.isCultOfElements) return { status: 'neutral' };
+            const cultRelics = gameState.relics.filter(r => r.cultElement);
+            if (cultRelics.length === 0) {
+                return { status: 'hostile_unaligned', reason: 'You bear no Elemental Relic—the Cult views you as an intruder!' };
+            }
+            // Check if player holds the matching element relic (or any Cult Relic grants truce/alliance)
+            const matchingRelic = cultRelics.find(r => r.cultElement === enemyTemplate.element);
+            const opposingRelic = cultRelics.find(r => r.opposesElement === enemyTemplate.element);
+
+            if (matchingRelic) {
+                return { status: 'ally_kin', relic: matchingRelic, reason: `Your ${matchingRelic.name} resonates with their ${enemyTemplate.element} sect!` };
+            } else if (opposingRelic && !matchingRelic) {
+                return { status: 'hostile_rival', relic: opposingRelic, reason: `Your ${opposingRelic.name} (${opposingRelic.cultElement}) enrages the ${enemyTemplate.element} sect!` };
+            } else {
+                // Player has a non-opposing Cult Relic (e.g. Fire & Wind, or Water & Earth) -> Peaceful Truce / Ally!
+                return { status: 'ally_truce', relic: cultRelics[0], reason: `Your ${cultRelics[0].name} marks you as an Initiate of the Elemental Pact!` };
+            }
+        }
+
+        // 20 Enemies & Bosses Database (Includes Cult of Elements Encounters, Multi-Enemy Formations & Bosses)
+        const ENEMIES_DB = [
+            { id: 1, name: 'Moss Stalker', subtitle: 'Starving Forest Forager', hp: 28, maxHp: 28, attack: 6, type: 'normal', motiv: 'hunger for food', spareText: 'Offer Rations' },
+            { id: 2, name: 'Pyre Zealot', subtitle: 'Cult of Elements • Flame Sect', isCultOfElements: true, element: 'Fire', hp: 34, maxHp: 34, attack: 7, type: 'normal', motiv: 'devotion to the Eternal Flame', spareText: 'Show Elemental Respect' },
+            { id: 3, name: 'Gloom Bandit Duo', subtitle: 'Desperate Road Raiders', hp: 32, maxHp: 32, attack: 7, type: 'normal', motiv: 'debt to a warlord', spareText: 'Share Coin', minions: [
+                { name: 'Cutpurse Twin', subtitle: 'Shadowed Accomplice', hp: 18, maxHp: 18, attack: 4, type: 'minion' }
+            ]},
+            { id: 4, name: 'Warden Gorath', subtitle: 'Floor I Sovereign', hp: 62, maxHp: 62, attack: 11, type: 'boss', motiv: 'sworn duty to guard the gate', spareText: 'Present Royal Seal', minions: [
+                { name: 'Stone Gargoyle', subtitle: 'Sentinel Construct', hp: 22, maxHp: 22, attack: 5, type: 'minion' }
+            ]},
+            { id: 5, name: 'Tide Oracle', subtitle: 'Cult of Elements • Abyssal Sect', isCultOfElements: true, element: 'Water', hp: 42, maxHp: 42, attack: 8, type: 'normal', motiv: 'communion with the deep tides', spareText: 'Offer Sea Salt', minions: [
+                { name: 'Coral Elemental', subtitle: 'Tidal Servant', hp: 20, maxHp: 20, attack: 4, type: 'minion' }
+            ]},
+            { id: 6, name: 'Hollow Knight', subtitle: 'Curse-Bound Sentinel', hp: 46, maxHp: 46, attack: 9, type: 'normal', motiv: 'forgotten honor', spareText: 'Salute His Blade' },
+            { id: 7, name: 'Blight Coven', subtitle: 'Swamp Alchemists', hp: 42, maxHp: 42, attack: 8, type: 'elite', motiv: 'seeking a cure', spareText: 'Donate Herbs', minions: [
+                { name: 'Bog Familiar', subtitle: 'Toxic Toad', hp: 20, maxHp: 20, attack: 5, type: 'minion' }
+            ]},
+            { id: 8, name: 'Vespera the Pale', subtitle: 'Floor II Sovereign', hp: 78, maxHp: 78, attack: 13, type: 'boss', motiv: 'grief for her lost twin', spareText: 'Return Silver Locket', minions: [
+                { name: 'Dusk Phantom', subtitle: 'Wailing Echo', hp: 26, maxHp: 26, attack: 6, type: 'minion' }
+            ]},
+            { id: 9, name: 'Gale Assassin', subtitle: 'Cult of Elements • Storm Sect', isCultOfElements: true, element: 'Wind', hp: 52, maxHp: 52, attack: 11, type: 'normal', motiv: 'oath to the howling skies', spareText: 'Whistle Wind Chime' },
+            { id: 10, name: 'Magma Behemoth', subtitle: 'Molten Core Juggernaut', element: 'Fire', hp: 64, maxHp: 64, attack: 12, type: 'elite', motiv: 'agony from cooling magma', spareText: 'Soothe Core', minions: [
+                { name: 'Slag Imp', subtitle: 'Scorched Spawn', hp: 24, maxHp: 24, attack: 5, type: 'minion' }
+            ]},
+            { id: 11, name: 'Obsidian Phalanx', subtitle: 'Abyssal Vanguard', hp: 54, maxHp: 54, attack: 10, type: 'elite', motiv: 'protecting their hatchlings', spareText: 'Lower Weapons', minions: [
+                { name: 'Obsidian Scout', subtitle: 'Flank Guard', hp: 28, maxHp: 28, attack: 6, type: 'minion' },
+                { name: 'Obsidian Acolyte', subtitle: 'Ward Weaver', hp: 24, maxHp: 24, attack: 5, type: 'minion' }
+            ]},
+            { id: 12, name: 'Ignis, Pyre Monarch', subtitle: 'Floor III Sovereign', element: 'Fire', hp: 96, maxHp: 96, attack: 15, type: 'boss', motiv: 'dying eternal flame', spareText: 'Feed Ember', minions: [
+                { name: 'Cinder Wisp', subtitle: 'Living Spark', hp: 30, maxHp: 30, attack: 7, type: 'minion' }
+            ]},
+            { id: 13, name: 'Terra Monolith', subtitle: 'Cult of Elements • Earthen Sect', isCultOfElements: true, element: 'Earth', hp: 70, maxHp: 70, attack: 12, type: 'elite', motiv: 'guarding ley-line roots', spareText: 'Kneel to the Stone', minions: [
+                { name: 'Pebble Ward', subtitle: 'Living Geode', hp: 30, maxHp: 30, attack: 6, type: 'minion' }
+            ]},
+            { id: 14, name: 'Frost Lich Malakor', subtitle: 'Glacial Necromancer', element: 'Water', hp: 76, maxHp: 76, attack: 14, type: 'elite', motiv: 'preserving frozen memories', spareText: 'Warm His Phylactery', minions: [
+                { name: 'Rime Skeleton', subtitle: 'Frozen Thrall', hp: 32, maxHp: 32, attack: 7, type: 'minion' }
+            ]},
+            { id: 15, name: 'Stormcaller Zephyr', subtitle: 'Tempest Archon', element: 'Wind', hp: 78, maxHp: 78, attack: 15, type: 'elite', motiv: 'loneliness above the clouds', spareText: 'Ground His Lightning', minions: [
+                { name: 'Thunder Hawk', subtitle: 'Sky Raptor', hp: 34, maxHp: 34, attack: 8, type: 'minion' }
+            ]},
+            { id: 16, name: 'Grand Hierophant Solarius', subtitle: 'Floor IV Sovereign • Cult of Elements', isCultOfElements: true, element: 'Fire', hp: 112, maxHp: 112, attack: 16, type: 'boss', motiv: 'uniting the four elements', spareText: 'Present Elemental Relic', minions: [
+                { name: 'Pyre Cardinal', subtitle: 'Flame Chanter', hp: 36, maxHp: 36, attack: 7, type: 'minion' },
+                { name: 'Tide Cardinal', subtitle: 'Wave Chanter', hp: 36, maxHp: 36, attack: 7, type: 'minion' }
+            ]},
+            { id: 17, name: 'Void Stalker', subtitle: 'Dimension Hunter', hp: 82, maxHp: 82, attack: 15, type: 'normal', motiv: 'enslaved by astral chains', spareText: 'Shatter Shackles' },
+            { id: 18, name: 'Chrono Specter', subtitle: 'Time-Lost Scholar', hp: 86, maxHp: 86, attack: 16, type: 'elite', motiv: 'unfinished research', spareText: 'Recite Theorem', minions: [
+                { name: 'Temporal Echo', subtitle: 'Past Reflection', hp: 36, maxHp: 36, attack: 8, type: 'minion' }
+            ]},
+            { id: 19, name: 'Abyssal Herald', subtitle: 'Voice of the Deep', hp: 92, maxHp: 92, attack: 17, type: 'elite', motiv: 'dread of the awakening', spareText: 'Offer Sanctuary', minions: [
+                { name: 'Void Thrall', subtitle: 'Mindless Vessel', hp: 38, maxHp: 38, attack: 8, type: 'minion' },
+                { name: 'Void Thrall', subtitle: 'Mindless Vessel', hp: 38, maxHp: 38, attack: 8, type: 'minion' }
+            ]},
+            { id: 20, name: 'Aurelius, Primordial Architect', subtitle: 'Final Sovereign of Eternia', hp: 145, maxHp: 145, attack: 19, type: 'boss', motiv: 'weariness of eternity', spareText: 'Promise Remembrance', minions: [
+                { name: 'Genesis Pillar', subtitle: 'Left Anchor', hp: 42, maxHp: 42, attack: 9, type: 'minion' },
+                { name: 'Omega Pillar', subtitle: 'Right Anchor', hp: 42, maxHp: 42, attack: 9, type: 'minion' }
+            ]}
+        ];
+
+        /* -------------------------------------------------------------------------
+           GAME INITIALIZATION & NAVIGATION
+        -------------------------------------------------------------------------- */
+        function startGame(endless = false) {
+            gameState.isEndless = Boolean(endless);
+            gameState.endlessLoop = endless ? 1 : 0;
+            gameState.totalStagesCleared = 0;
+            gameState.stage = 1;
+            gameState.level = 1;
+            gameState.xp = 0;
+            gameState.maxXp = 50;
+            gameState.bonusAttackDmg = 0;
+            gameState.bonusBlockVal = 0;
+            gameState.hp = 80;
+            gameState.maxHp = 80;
+            gameState.gold = 100;
+            gameState.deck = JSON.parse(JSON.stringify(BASE_DECK));
+            gameState.relics = [];
+            gameState.loreUnlocked = { enemy: {}, ally: {}, primordial: {} };
+            
+            generateMapNodes();
+            switchScreen('map');
+            updateHeader();
+            if (gameState.isEndless) {
+                showMessage("Endless Mode Begins", "Welcome to the Infinite Abyss (Loop 1). Enemies grow stronger with every loop—see how many stages you can survive!");
+            } else {
+                showMessage("Journey Begins", "You step into the mist of Act I. Defeat foes to gain XP and Level Up!");
+            }
+        }
+
+        function switchScreen(screenName) {
+            gameState.currentScreen = screenName;
+            const screens = ['menu', 'map', 'combat', 'post-fight', 'shop', 'event'];
+            screens.forEach(s => {
+                const el = document.getElementById(`screen-${s}`);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(`screen-${screenName}`);
+            if (target) target.classList.remove('hidden');
+
+            if (screenName === 'map') renderMap();
+            if (screenName === 'shop') renderShop();
+            updateHeader();
+        }
+
+        function updateHeader() {
+            document.getElementById('header-level').innerText = gameState.level;
+            document.getElementById('header-xp').innerText = gameState.xp;
+            document.getElementById('header-max-xp').innerText = gameState.maxXp;
+            document.getElementById('header-hp').innerText = gameState.hp;
+            document.getElementById('header-max-hp').innerText = gameState.maxHp;
+            document.getElementById('header-energy').innerText = gameState.energy;
+            document.getElementById('header-max-energy').innerText = gameState.maxEnergy;
+            document.getElementById('header-gold').innerText = gameState.gold;
+            document.getElementById('deck-count').innerText = gameState.deck.length;
+            document.getElementById('relic-count').innerText = gameState.relics.length;
+            if (gameState.isEndless) {
+                document.getElementById('game-stage-indicator').innerHTML = `<i class="fa-solid fa-infinity text-amber-400 mr-1"></i> Loop ${gameState.endlessLoop} • ${t('stage_label')} ${gameState.stage} (Total: ${gameState.totalStagesCleared + 1})`;
+            } else {
+                document.getElementById('game-stage-indicator').innerText = `${t('stage_label')} ${gameState.stage} ${t('of_label')} ${GAME_CONFIG.maxStages}`;
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           MAP & PATH SELECTION SYSTEM
+        -------------------------------------------------------------------------- */
+        function generateMapNodes() {
+            gameState.mapNodes = [];
+            for (let i = 1; i <= GAME_CONFIG.maxStages; i++) {
+                let type = 'fight';
+                if (i % 4 === 0) type = 'boss';
+                else if (i % 3 === 0) type = 'shop';
+                else if (i % 2 === 0) type = 'event';
+                gameState.mapNodes.push({ stage: i, type: type, visited: i < gameState.stage });
+            }
+        }
+
+        function renderMap() {
+            // Render progress dots
+            let progressHtml = '';
+            for (let i = 1; i <= GAME_CONFIG.maxStages; i++) {
+                let isCurrent = i === gameState.stage;
+                let isPassed = i < gameState.stage;
+                let bgClass = isCurrent ? 'bg-amber-500 text-black border-amber-300 animate-pulse' : (isPassed ? 'bg-purple-900 text-purple-300 border-purple-700' : 'bg-zinc-800 text-zinc-500 border-zinc-700');
+                progressHtml += `<div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border ${bgClass}">${i}</div>`;
+            }
+            document.getElementById('map-progress-nodes').innerHTML = progressHtml;
+
+            // Render available path choices for current stage
+            let container = document.getElementById('map-choices-container');
+            let currentType = gameState.mapNodes[gameState.stage - 1].type;
+            let loopTag = gameState.isEndless ? `[Loop ${gameState.endlessLoop}] ` : '';
+            
+            let choices = [];
+            if (currentType === 'boss') {
+                choices.push({ title: `${loopTag}${t('stage_label')} ${gameState.stage}: ${t('path_boss_title')}`, desc: t('path_boss_desc'), type: 'boss', icon: 'fa-skull-crossbones', color: 'red' });
+            } else if (currentType === 'shop') {
+                choices.push({ title: `${loopTag}${t('stage_label')} ${gameState.stage}: ${t('path_shop_title')}`, desc: t('path_shop_desc'), type: 'shop', icon: 'fa-store', color: 'amber' });
+                choices.push({ title: `${loopTag}${t('stage_label')} ${gameState.stage}: ${t('path_danger_title')}`, desc: t('path_danger_desc'), type: 'fight', icon: 'fa-sword', color: 'purple' });
+            } else if (currentType === 'event') {
+                choices.push({ title: `${loopTag}${t('stage_label')} ${gameState.stage}: ${t('path_event_title')}`, desc: t('path_event_desc'), type: 'event', icon: 'fa-book-skull', color: 'indigo' });
+                choices.push({ title: `${loopTag}${t('stage_label')} ${gameState.stage}: ${t('path_ambush_title')}`, desc: t('path_ambush_desc'), type: 'fight', icon: 'fa-skull', color: 'red' });
+            } else {
+                choices.push({ title: `${loopTag}${t('stage_label')} ${gameState.stage}: ${t('path_fight_title')}`, desc: t('path_fight_desc'), type: 'fight', icon: 'fa-sword', color: 'red' });
+                choices.push({ title: `${loopTag}${t('stage_label')} ${gameState.stage}: ${t('path_shroud_title')}`, desc: t('path_shroud_desc'), type: 'event', icon: 'fa-mask', color: 'purple' });
+            }
+
+            let html = '';
+            choices.forEach((choice, idx) => {
+                html += `
+                    <div onclick="selectPath('${choice.type}')" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 p-6 rounded-2xl flex flex-col items-center text-center space-y-4 cursor-pointer transition group shadow-xl">
+                        <div class="w-16 h-16 rounded-full bg-${choice.color}-950/60 border border-${choice.color}-500/40 flex items-center justify-center text-${choice.color}-400 text-2xl group-hover:scale-110 transition">
+                            <i class="fa-solid ${choice.icon}"></i>
+                        </div>
+                        <h3 class="cinzel font-bold text-lg text-zinc-100">${choice.title}</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">${choice.desc}</p>
+                        <button class="mt-2 px-4 py-2 bg-zinc-800 group-hover:bg-zinc-700 text-zinc-200 text-xs font-semibold rounded-xl border border-zinc-700 transition">
+                            ${t('select_path_btn')} <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function selectPath(type) {
+            if (type === 'fight' || type === 'boss') {
+                startCombat();
+            } else if (type === 'shop') {
+                switchScreen('shop');
+            } else if (type === 'event') {
+                triggerEvent();
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           COMBAT ENGINE (MULTI-ENEMY, SYNERGIES, CULT ALLEGIANCE & SPARE MECHANIC)
+        -------------------------------------------------------------------------- */
+        function scaleEnemyForEndless(enemyObj) {
+            if (!gameState.isEndless || gameState.endlessLoop <= 1) return;
+            // Scale HP (+35% per loop past Loop 1) and Attack (+25% per loop past Loop 1)
+            let loopBonus = gameState.endlessLoop - 1;
+            let hpMult = 1 + (loopBonus * 0.35);
+            let atkMult = 1 + (loopBonus * 0.25);
+            enemyObj.maxHp = Math.round(enemyObj.maxHp * hpMult);
+            enemyObj.hp = enemyObj.maxHp;
+            enemyObj.attack = Math.round(enemyObj.attack * atkMult);
+            enemyObj.subtitle = `${enemyObj.subtitle} • Loop ${gameState.endlessLoop}`;
+        }
+
+        function triggerCultAllianceEncounter(enemyTemplate, allegiance) {
+            // Cult of Elements recognizes the player's Elemental Relic as an Ally!
+            const cultAllyMap = {
+                Fire: 'c_cult_ally_pyre',
+                Water: 'c_cult_ally_tide',
+                Wind: 'c_cult_ally_gale',
+                Earth: 'c_cult_ally_terra'
+            };
+            const allyCardId = cultAllyMap[enemyTemplate.element] || 'c_cult_ally_pyre';
+            const allyCard = ALL_CARDS_POOL.find(c => c.id === allyCardId);
+
+            switchScreen('event');
+            document.getElementById('event-tag').innerText = `Cult of Elements • ${enemyTemplate.element} Sect`;
+            document.getElementById('event-title').innerText = `${enemyTemplate.name} Salutes You!`;
+            document.getElementById('event-description').innerText = `${allegiance.reason} Instead of attacking, the Cult of Elements welcomes you as a sworn ally of the Elemental Pact and offers their aid.`;
+
+            document.getElementById('event-choices-container').innerHTML = `
+                <button onclick="resolveCultAllyChoice('recruit', '${allyCardId}', '${enemyTemplate.name}')" class="w-full py-3 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/50 rounded-xl text-sm font-bold text-emerald-200 transition text-left px-4 flex items-center justify-between">
+                    <span><i class="fa-solid fa-user-plus text-emerald-400 mr-2"></i> Recruit Cult Ally (${allyCard ? allyCard.name : 'Elemental Initiate'}) + 25 XP</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button onclick="resolveCultAllyChoice('blessing', '${allyCardId}', '${enemyTemplate.name}')" class="w-full py-3 bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/40 rounded-xl text-sm font-bold text-amber-200 transition text-left px-4 flex items-center justify-between">
+                    <span><i class="fa-solid fa-heart-pulse text-amber-400 mr-2"></i> Receive Elemental Blessing (Heal 20 HP, +40 Gold & +25 XP)</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button onclick="resolveCultAllyChoice('fight', '${allyCardId}', '${enemyTemplate.name}')" class="w-full py-2.5 bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 rounded-xl text-xs font-semibold text-rose-400 transition text-center">
+                    Betray the Pact & Challenge Them to Combat
+                </button>
+            `;
+        }
+
+        function resolveCultAllyChoice(choice, allyCardId, enemyName) {
+            if (choice === 'fight') {
+                // Force combat even though they offered alliance
+                startCombat(null, true);
+                return;
+            }
+            if (choice === 'recruit') {
+                const allyCard = ALL_CARDS_POOL.find(c => c.id === allyCardId);
+                if (allyCard) {
+                    gameState.deck.push(JSON.parse(JSON.stringify(allyCard)));
+                    gameState.loreUnlocked.ally[allyCard.name] = allyCard.desc;
+                }
+                gameState.loreUnlocked.enemy[enemyName] = `Allied through your Elemental Relic. Joined your cause peacefully.`;
+                showMessage("Cult Ally Joined!", `${allyCard ? allyCard.name : 'An Elemental Initiate'} has joined your deck (+25 XP)!`);
+            } else {
+                gameState.hp = Math.min(gameState.maxHp, gameState.hp + 20);
+                gameState.gold += 40;
+                gameState.loreUnlocked.enemy[enemyName] = `Allied through your Elemental Relic. Bestowed healing and gold.`;
+                showMessage("Elemental Blessing!", "The Cult restored 20 HP, gifted 40 Gold, and granted +25 XP!");
+            }
+            gainXP(25);
+            advanceStage();
+        }
+
+        function startCombat(customGuardianEnemy = null, forceHostileCult = false) {
+            gameState.isPrimordialTrialFight = Boolean(customGuardianEnemy);
+
+            // In Endless Mode after Loop 1, randomize enemy pool slightly for variety while keeping bosses on boss stages
+            let enemyTemplate = customGuardianEnemy;
+            if (!enemyTemplate) {
+                if (gameState.isEndless && gameState.endlessLoop > 1 && gameState.stage % 4 !== 0) {
+                    let nonBossPool = ENEMIES_DB.filter(e => e.type !== 'boss');
+                    enemyTemplate = nonBossPool[Math.floor(Math.random() * nonBossPool.length)];
+                } else {
+                    enemyTemplate = ENEMIES_DB[gameState.stage - 1] || ENEMIES_DB[ENEMIES_DB.length - 1];
+                }
+            }
+
+            // Check if this is a Cult of Elements encounter and player holds an Elemental Relic
+            let cultAllegiance = evaluateCultAllegiance(enemyTemplate);
+            if (!customGuardianEnemy && !forceHostileCult && (cultAllegiance.status === 'ally_kin' || cultAllegiance.status === 'ally_truce')) {
+                triggerCultAllianceEncounter(enemyTemplate, cultAllegiance);
+                return;
+            }
+            
+            // Build active enemies list (Primary enemy + any minions for harder/elite/boss encounters)
+            let primaryEnemy = JSON.parse(JSON.stringify(enemyTemplate));
+            delete primaryEnemy.minions;
+            primaryEnemy.block = 0;
+            scaleEnemyForEndless(primaryEnemy);
+
+            // If fighting an opposing element enemy while wearing an Elemental Relic, apply elemental vulnerability/rivalry
+            if (primaryEnemy.element) {
+                let opposingRelic = gameState.relics.find(r => r.opposesElement === primaryEnemy.element);
+                if (opposingRelic) {
+                    primaryEnemy.attack += 2;
+                    primaryEnemy.subtitle = `${primaryEnemy.subtitle} • Opposes ${opposingRelic.cultElement}`;
+                }
+            }
+
+            // Chance for enemy to be UNSPARABLE (e.g. Corrupted/Frenzied, rival Cult zealot, or Guardian Trial)
+            if (customGuardianEnemy) {
+                primaryEnemy.unsparable = true;
+                primaryEnemy.unsparableReason = 'Bound by Primordial Oath';
+            } else if (cultAllegiance.status === 'hostile_rival') {
+                primaryEnemy.unsparable = true;
+                primaryEnemy.unsparableReason = `Hates your ${cultAllegiance.relic.cultElement} Relic`;
+            } else {
+                // 35% chance on standard/elite foes to spawn as Unsparable (frenzied/corrupted beyond reason)
+                let unsparableChance = primaryEnemy.type === 'boss' ? 0.5 : 0.35;
+                if (Math.random() < unsparableChance) {
+                    primaryEnemy.unsparable = true;
+                    primaryEnemy.unsparableReason = 'Consumed by Void Frenzy';
+                    primaryEnemy.attack += 2; // Frenzied foes hit slightly harder
+                } else {
+                    primaryEnemy.unsparable = false;
+                }
+            }
+
+            gameState.enemies = [primaryEnemy];
+            if (enemyTemplate.minions && enemyTemplate.minions.length > 0) {
+                enemyTemplate.minions.forEach(m => {
+                    let minionCopy = JSON.parse(JSON.stringify(m));
+                    minionCopy.block = 0;
+                    minionCopy.unsparable = true;
+                    scaleEnemyForEndless(minionCopy);
+                    gameState.enemies.push(minionCopy);
+                });
+            }
+
+            gameState.selectedEnemyIndex = 0;
+            gameState.turnTagsPlayed = [];
+            gameState.triggeredSynergiesThisTurn = [];
+            gameState.block = 0;
+            gameState.energy = gameState.maxEnergy;
+
+            // Relic start-of-combat effects
+            if (gameState.relics.some(r => r.id === 'relic_shield')) {
+                gameState.block += 10;
+            }
+            if (gameState.relics.some(r => r.id === 'relic_cult_terra')) {
+                gameState.block += 8;
+            }
+            if (gameState.relics.some(r => r.id === 'relic_endless_heart')) {
+                gameState.block += 15;
+                gameState.gold = Math.max(0, gameState.gold - 15);
+            }
+
+            // Setup deck piles
+            gameState.drawPile = [...gameState.deck];
+            shuffleArray(gameState.drawPile);
+            gameState.discardPile = [];
+            gameState.hand = [];
+
+            // Draw initial hand (4 cards + 1 per draw relic)
+            let extraDraws = (gameState.relics.some(r => r.id === 'relic_void') ? 1 : 0)
+                + (gameState.relics.some(r => r.id === 'relic_endless_heart') ? 1 : 0)
+                + (gameState.relics.some(r => r.id === 'relic_cult_tempest') ? 1 : 0);
+            let initialDraw = 4 + extraDraws;
+            drawCards(initialDraw);
+
+            // Pick a talking card if present in deck
+            let talkingCardInDeck = gameState.deck.find(c => c.type === 'talking');
+            gameState.talkingCard = talkingCardInDeck || null;
+
+            switchScreen('combat');
+            updateCombatUI();
+            if (gameState.isPrimordialTrialFight) {
+                checkTalkingCardDialogue("This Guardian will not yield! Defeat it to claim the Primordial relic!");
+            } else if (cultAllegiance.status === 'hostile_unaligned') {
+                checkTalkingCardDialogue("They belong to the Cult of Elements! Without an Elemental Relic, they attack on sight!");
+            } else if (cultAllegiance.status === 'hostile_rival') {
+                checkTalkingCardDialogue(`Your ${cultAllegiance.relic.name} provoked the ${primaryEnemy.element} Cult! Prepare for battle!`);
+            } else if (primaryEnemy.unsparable) {
+                checkTalkingCardDialogue(`Be careful! ${primaryEnemy.name} is frenzied and CANNOT be spared!`);
+            } else if (gameState.enemies.length > 1) {
+                checkTalkingCardDialogue(`Watch out! ${gameState.enemies.length} enemies stand in our path!`);
+            } else {
+                checkTalkingCardDialogue("Combat has begun! Stay sharp.");
+            }
+        }
+
+        function selectTargetEnemy(index) {
+            if (gameState.enemies[index] && gameState.enemies[index].hp > 0) {
+                gameState.selectedEnemyIndex = index;
+                updateCombatUI();
+            }
+        }
+
+        function getValidTargetEnemy() {
+            if (gameState.enemies[gameState.selectedEnemyIndex] && gameState.enemies[gameState.selectedEnemyIndex].hp > 0) {
+                return gameState.enemies[gameState.selectedEnemyIndex];
+            }
+            let aliveIdx = gameState.enemies.findIndex(e => e.hp > 0);
+            if (aliveIdx !== -1) {
+                gameState.selectedEnemyIndex = aliveIdx;
+                return gameState.enemies[aliveIdx];
+            }
+            return null;
+        }
+
+        function damageAllEnemies(amount) {
+            gameState.enemies.forEach(enemy => {
+                if (enemy.hp <= 0) return;
+                let dmg = amount;
+                if (enemy.block > 0) {
+                    if (enemy.block >= dmg) {
+                        enemy.block -= dmg;
+                        dmg = 0;
+                    } else {
+                        dmg -= enemy.block;
+                        enemy.block = 0;
+                    }
+                }
+                enemy.hp = Math.max(0, enemy.hp - dmg);
+            });
+        }
+
+        function updateCombatUI() {
+            document.getElementById('combat-player-hp').innerText = gameState.hp;
+            document.getElementById('combat-player-max-hp').innerText = gameState.maxHp;
+            document.getElementById('combat-player-block').innerText = gameState.block;
+            document.getElementById('combat-player-energy').innerText = gameState.energy;
+            document.getElementById('combat-player-max-energy').innerText = gameState.maxEnergy;
+
+            // Ensure valid selected target
+            getValidTargetEnemy();
+
+            // Render All Active Enemies
+            let enemiesContainer = document.getElementById('enemies-container');
+            let enemiesHtml = '';
+            gameState.enemies.forEach((enemy, idx) => {
+                if (enemy.hp <= 0) return; // Skip defeated enemies in group
+
+                let isSelected = idx === gameState.selectedEnemyIndex;
+                let borderStyle = isSelected
+                    ? 'border-amber-400 ring-2 ring-amber-400/40 scale-[1.02] bg-zinc-900'
+                    : 'border-red-500/40 hover:border-red-400/80 bg-zinc-900/80 opacity-90';
+                let cardWidth = gameState.enemies.length > 2 ? 'w-52' : 'w-60';
+                let hpPercent = Math.max(0, (enemy.hp / enemy.maxHp) * 100);
+
+                // Unsparable badge or Spare button available if enemy is sparable and HP <= 45%
+                let spareBtnHtml = '';
+                if (enemy.unsparable && enemy.type !== 'minion') {
+                    spareBtnHtml = `
+                        <div class="mt-2.5 w-full">
+                            <div class="w-full py-1 bg-rose-950/80 border border-rose-500/40 text-rose-300 rounded-lg text-[10px] font-bold text-center flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-ban"></i> ${t('unsparable_label')} (${enemy.unsparableReason || 'Frenzied'})
+                            </div>
+                        </div>
+                    `;
+                } else if (!enemy.unsparable && enemy.spareText && enemy.hp <= enemy.maxHp * 0.45) {
+                    spareBtnHtml = `
+                        <div class="mt-2.5 w-full">
+                            <button onclick="event.stopPropagation(); trySpareEnemy(${idx})" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold shadow transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-handshake"></i> ${t('spare_label')} (${enemy.spareText})
+                            </button>
+                        </div>
+                    `;
+                }
+
+                enemiesHtml += `
+                    <div onclick="selectTargetEnemy(${idx})" class="${cardWidth} ${borderStyle} border-2 rounded-2xl p-3.5 flex flex-col items-center relative cursor-pointer transition shadow-2xl">
+                        <!-- Intent Badge -->
+                        <div class="w-full flex items-center justify-between mb-2">
+                            <span class="bg-red-950/90 border border-red-500/40 text-red-300 px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-sword"></i> ${enemy.attack} DMG
+                            </span>
+                            <span class="bg-zinc-950 text-zinc-400 text-[9px] font-bold px-2 py-0.5 rounded border border-zinc-800 uppercase">
+                                ${isSelected ? '<i class="fa-solid fa-crosshairs text-amber-400 mr-1"></i>TARGET' : enemy.type}
+                            </span>
+                        </div>
+
+                        <div class="w-12 h-12 rounded-full bg-red-950/60 border border-red-500/40 flex items-center justify-center text-red-400 text-xl mb-2 shadow-inner">
+                            <i class="fa-solid ${enemy.type === 'boss' ? 'fa-crown' : (enemy.type === 'minion' ? 'fa-ghost' : 'fa-skull')}"></i>
+                        </div>
+                        <h3 class="cinzel font-bold text-sm text-zinc-100 text-center leading-tight">${enemy.name}</h3>
+                        <p class="text-[11px] text-zinc-400 text-center mb-2.5 line-clamp-1">${enemy.subtitle}</p>
+                        
+                        <!-- Enemy HP Bar -->
+                        <div class="w-full bg-zinc-950 rounded-full h-2.5 overflow-hidden border border-zinc-800 relative mb-1.5">
+                            <div class="bg-gradient-to-r from-red-600 to-rose-500 h-full transition-all duration-300" style="width: ${hpPercent}%;"></div>
+                            <div class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white drop-shadow">
+                                ${enemy.hp} / ${enemy.maxHp} HP
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-blue-400">
+                            <i class="fa-solid fa-shield-halved"></i> ${t('block_label')}: ${enemy.block || 0}
+                        </div>
+                        ${spareBtnHtml}
+                    </div>
+                `;
+            });
+            enemiesContainer.innerHTML = enemiesHtml;
+
+            // Update Active Synergies Display
+            updateSynergyUI();
+
+            // Render Hand with Archetype Tag & Target Type badges
+            let handContainer = document.getElementById('player-hand');
+            let handHtml = '';
+            let primordialInHand = gameState.hand.filter(c => c.tag === 'Primordial').length >= 2;
+
+            gameState.hand.forEach((card, index) => {
+                let canAfford = gameState.energy >= card.cost;
+                let bgBorder = canAfford ? 'border-purple-500/50 hover:border-purple-400 bg-zinc-900' : 'border-zinc-800 bg-zinc-950 opacity-60';
+                let targetBadge = card.target === 'aoe'
+                    ? '<span class="text-[9px] bg-red-950 text-red-300 px-1.5 py-0.2 rounded border border-red-700/50">ALL</span>'
+                    : (card.target === 'single' ? '<span class="text-[9px] bg-zinc-800 text-zinc-300 px-1.5 py-0.2 rounded">1 FOE</span>' : '');
+                let bonusIndicator = (primordialInHand && (card.type === 'attack' || card.type === 'ally' || card.type === 'primordial'))
+                    ? '<span class="text-[9px] text-amber-400 font-bold block">+5 Resonance</span>' : '';
+
+                handHtml += `
+                    <div onclick="playCard(${index})" class="w-36 h-48 rounded-xl border-2 ${bgBorder} p-2.5 flex flex-col justify-between cursor-pointer transition card-glow relative shadow-lg shrink-0">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-800 text-emerald-300 border border-zinc-700">${card.tag || card.type}</span>
+                            <span class="w-5 h-5 rounded-full bg-blue-950 border border-blue-500 text-blue-300 text-xs font-bold flex items-center justify-center shrink-0">${card.cost}</span>
+                        </div>
+                        <div class="text-center space-y-1 my-1">
+                            <div class="w-9 h-9 rounded-full bg-purple-950/50 border border-purple-500/30 flex items-center justify-center text-purple-300 mx-auto text-sm">
+                                <i class="fa-solid ${card.icon || 'fa-scroll'}"></i>
+                            </div>
+                            <h4 class="cinzel font-bold text-xs text-zinc-100 leading-tight">${card.name}</h4>
+                            ${targetBadge}
+                        </div>
+                        <div class="text-center">
+                            ${bonusIndicator}
+                            <p class="text-[10px] text-zinc-400 leading-tight line-clamp-2">${card.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            handContainer.innerHTML = handHtml;
+
+            document.getElementById('draw-count').innerText = gameState.drawPile.length;
+            document.getElementById('discard-count').innerText = gameState.discardPile.length;
+        }
+
+        function updateSynergyUI() {
+            let badgesEl = document.getElementById('active-synergy-badges');
+            let html = '';
+
+            // Count tags played this turn
+            let tagCounts = {};
+            gameState.turnTagsPlayed.forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+
+            // Check hand-based Primordial resonance
+            let primordialHandCount = gameState.hand.filter(c => c.tag === 'Primordial').length;
+            if (primordialHandCount >= 2) {
+                html += `<span title="2+ Primordial cards in hand: +5 Damage on all attacks" class="px-2 py-0.5 rounded bg-amber-950/90 border border-amber-500/50 text-amber-300 text-[10px] font-bold"><i class="fa-solid fa-dragon mr-1"></i>Ancient Resonance (+5 DMG)</span>`;
+            }
+
+            // Show turn progress & triggered synergies
+            SYNERGY_RULES.forEach(rule => {
+                if (rule.mode === 'turn') {
+                    let count = tagCounts[rule.tag] || 0;
+                    let isTriggered = gameState.triggeredSynergiesThisTurn.includes(rule.name);
+                    if (isTriggered) {
+                        html += `<span title="${rule.desc}" class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[10px] font-bold"><i class="fa-solid fa-check mr-1"></i>${rule.name}</span>`;
+                    } else if (count > 0) {
+                        html += `<span title="${rule.desc}" class="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-300 text-[10px]">${rule.tag}: ${count}/${rule.reqCount}</span>`;
+                    }
+                }
+            });
+
+            if (html === '') {
+                html = `<span class="text-zinc-500 italic text-[11px]">Play matching tags (Vanguard, Arcana, Shadow, Lore) for combos</span>`;
+            }
+            badgesEl.innerHTML = html;
+        }
+
+        function evaluateCardSynergies(playedCard) {
+            if (!playedCard.tag) return;
+            gameState.turnTagsPlayed.push(playedCard.tag);
+
+            let tagCounts = {};
+            gameState.turnTagsPlayed.forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+
+            SYNERGY_RULES.forEach(rule => {
+                if (rule.mode === 'turn' && rule.tag === playedCard.tag) {
+                    if (tagCounts[rule.tag] >= rule.reqCount && !gameState.triggeredSynergiesThisTurn.includes(rule.name)) {
+                        gameState.triggeredSynergiesThisTurn.push(rule.name);
+                        rule.trigger();
+                    }
+                }
+            });
+        }
+
+        function drawCards(amount) {
+            for (let i = 0; i < amount; i++) {
+                if (gameState.drawPile.length === 0) {
+                    gameState.drawPile = [...gameState.discardPile];
+                    gameState.discardPile = [];
+                    shuffleArray(gameState.drawPile);
+                }
+                if (gameState.drawPile.length > 0) {
+                    gameState.hand.push(gameState.drawPile.pop());
+                }
+            }
+        }
+
+        function playCard(index) {
+            let card = gameState.hand[index];
+            if (!card) return;
+            if (gameState.energy < card.cost) {
+                checkTalkingCardDialogue("Not enough energy for that card!");
+                return;
+            }
+
+            // Deduct energy and move card from hand to discard pile
+            gameState.energy -= card.cost;
+            gameState.hand.splice(index, 1);
+            gameState.discardPile.push(card);
+
+            // Check passive hand Primordial synergy bonus & Relic damage bonuses
+            let primordialBonus = gameState.hand.filter(c => c.tag === 'Primordial').length >= 2 ? 5 : 0;
+            let hourglassDmgBonus = gameState.relics.some(r => r.id === 'relic_endless_hourglass') ? 4 : 0;
+            let emberArcanaBonus = (card.tag === 'Arcana' && gameState.relics.some(r => r.id === 'relic_cult_ember')) ? 3 : 0;
+            let blockMultiplier = gameState.relics.some(r => r.id === 'relic_endless_hourglass') ? 0.75 : 1;
+
+            // Paradox Catalyst relic bonus on Ally / Primordial play
+            if ((card.type === 'ally' || card.type === 'primordial') && gameState.relics.some(r => r.id === 'relic_endless_catalyst')) {
+                gameState.block += 6;
+            }
+
+            // Execute card effect (Single-target or AoE)
+            if (card.type === 'attack' || card.type === 'ally' || card.type === 'primordial' || card.type === 'talking') {
+                let totalDmg = card.val + primordialBonus + hourglassDmgBonus + emberArcanaBonus + (card.val > 0 ? gameState.bonusAttackDmg : 0);
+                if (card.target === 'aoe') {
+                    damageAllEnemies(totalDmg);
+                } else if (card.target === 'single') {
+                    let target = getValidTargetEnemy();
+                    if (target) {
+                        let dmg = totalDmg;
+                        if (target.block > 0) {
+                            if (target.block >= dmg) {
+                                target.block -= dmg;
+                                dmg = 0;
+                            } else {
+                                dmg -= target.block;
+                                target.block = 0;
+                            }
+                        }
+                        target.hp = Math.max(0, target.hp - dmg);
+                    }
+                } else if (card.target === 'self') {
+                    gameState.block += Math.round((card.val + gameState.bonusBlockVal) * blockMultiplier);
+                }
+
+                // Card-specific secondary effects
+                if (card.id === 'c_ally_knight') gameState.block += 4 + gameState.bonusBlockVal;
+                if (card.id === 'c_shield_bash') gameState.block += 5 + gameState.bonusBlockVal;
+                if (card.id === 'c_ally_paladin') gameState.hp = Math.min(gameState.maxHp, gameState.hp + 4);
+                if (card.id === 'c_ally_archmage' || card.id === 'c_talking_crow') drawCards(1);
+                if (card.id === 'c_soul_reap') gameState.hp = Math.min(gameState.maxHp, gameState.hp + 5);
+                if (card.id === 'c_primordial_monolith') gameState.hp = Math.min(gameState.maxHp, gameState.hp + 8);
+                if (card.id === 'c_primordial_phoenix') gameState.hp = Math.min(gameState.maxHp, gameState.hp + 6);
+                if (card.id === 'c_primordial_crown') gameState.block += 10 + gameState.bonusBlockVal;
+                // Endless-exclusive card secondary effects
+                if (card.id === 'c_endless_rift_cleave') gameState.block += 6 + gameState.bonusBlockVal;
+                if (card.id === 'c_endless_void_harvest') gameState.hp = Math.min(gameState.maxHp, gameState.hp + 7);
+                if (card.id === 'c_endless_ally_valkyrie') gameState.block += 8 + gameState.bonusBlockVal;
+                if (card.id === 'c_endless_ally_chronomancer') { drawCards(1); gameState.hp = Math.min(gameState.maxHp, gameState.hp + 5); }
+                if (card.id === 'c_endless_ally_reaper') gameState.hp = Math.min(gameState.maxHp, gameState.hp + 6);
+                if (card.id === 'c_endless_ally_oracle') {
+                    drawCards(2);
+                    gameState.enemies.forEach(e => { e.block = 0; });
+                }
+                // Cult of Elements Ally secondary effects
+                if (card.id === 'c_cult_ally_tide') {
+                    gameState.hp = Math.min(gameState.maxHp, gameState.hp + 6);
+                    drawCards(1);
+                }
+                if (card.id === 'c_cult_ally_gale') {
+                    gameState.energy += 1;
+                }
+                if (card.id === 'c_cult_ally_terra') {
+                    gameState.block += 10 + gameState.bonusBlockVal;
+                }
+
+                if (card.talk) {
+                    checkTalkingCardDialogue(card.talk);
+                }
+            } else if (card.type === 'skill') {
+                gameState.block += Math.round((card.val + gameState.bonusBlockVal) * blockMultiplier);
+                if (card.id === 'c_war_banner' || card.id === 'c_mana_siphon' || card.id === 'c_night_pact' || card.id === 'c_endless_eternal_ward') drawCards(1);
+                if (card.id === 'c_smoke_veil') damageAllEnemies(3 + gameState.bonusAttackDmg);
+                if (card.id === 'c_chrono_shift') gameState.hp = Math.min(gameState.maxHp, gameState.hp + 4);
+            } else if (card.type === 'neutral') {
+                if (card.id === 'c_neutral_chronicle') {
+                    drawCards(2);
+                } else {
+                    drawCards(1);
+                }
+                if (card.id === 'c_neutral_shrine') {
+                    gameState.hp = Math.min(gameState.maxHp, gameState.hp + 5);
+                }
+                if (card.id === 'c_neutral_atlas') {
+                    gameState.block += 3 + gameState.bonusBlockVal;
+                    let target = getValidTargetEnemy();
+                    if (target) {
+                        gameState.loreUnlocked.enemy[target.name] = `Studied via Atlas. Motivated by ${target.motiv}.`;
+                    }
+                }
+            }
+
+            // Evaluate Synergy Combos after resolving card
+            evaluateCardSynergies(card);
+
+            // Check if all enemies are defeated
+            if (gameState.enemies.every(e => e.hp <= 0)) {
+                winCombat();
+                return;
+            }
+
+            updateCombatUI();
+        }
+
+        function endPlayerTurn() {
+            // Void Prism relic drawback: unplayed cards deal 1 damage each
+            if (gameState.relics.some(r => r.id === 'relic_void') && gameState.hand.length > 0) {
+                gameState.hp = Math.max(0, gameState.hp - gameState.hand.length);
+            }
+
+            // Discard remaining hand
+            gameState.discardPile.push(...gameState.hand);
+            gameState.hand = [];
+
+            // All surviving enemies attack in sequence
+            let totalIncomingDmg = 0;
+            let crownEnemyDmgBonus = gameState.relics.some(r => r.id === 'relic_endless_crown') ? 2 : 0;
+            gameState.enemies.forEach(enemy => {
+                if (enemy.hp > 0) {
+                    totalIncomingDmg += (enemy.attack + crownEnemyDmgBonus);
+                }
+            });
+
+            if (gameState.block > 0) {
+                if (gameState.block >= totalIncomingDmg) {
+                    gameState.block -= totalIncomingDmg;
+                    totalIncomingDmg = 0;
+                } else {
+                    totalIncomingDmg -= gameState.block;
+                    gameState.block = 0;
+                }
+            }
+            gameState.hp = Math.max(0, gameState.hp - totalIncomingDmg);
+
+            if (gameState.hp <= 0) {
+                gameOver();
+                return;
+            }
+
+            // Start of turn relic drawback (Blood Ruby)
+            if (gameState.relics.some(r => r.id === 'relic_berserk')) {
+                gameState.hp = Math.max(1, gameState.hp - 3);
+            }
+
+            // Reset player turn & synergy trackers
+            gameState.energy = gameState.maxEnergy;
+            gameState.block = 0;
+            gameState.turnTagsPlayed = [];
+            gameState.triggeredSynergiesThisTurn = [];
+            
+            let extraTurnDraws = (gameState.relics.some(r => r.id === 'relic_void') ? 1 : 0) + (gameState.relics.some(r => r.id === 'relic_endless_heart') ? 1 : 0);
+            let drawCount = 4 + extraTurnDraws;
+            drawCards(drawCount);
+
+            updateCombatUI();
+            checkTalkingCardDialogue("New turn! Watch every enemy's intent.");
+        }
+
+        function trySpareEnemy(enemyIdx) {
+            let enemy = gameState.enemies[enemyIdx];
+            if (!enemy || enemy.unsparable) return;
+
+            // Unlock lore for spared enemy
+            gameState.loreUnlocked.enemy[enemy.name] = `Motivated by ${enemy.motiv}. Successfully spared through empathetic dialogue.`;
+            
+            // Recruit a thematic ally card when sparing a primary foe (prioritizing Endless Allies in Endless Mode)
+            let availableCards = getAvailableCardPool();
+            let allyPool = availableCards.filter(c => c.type === 'ally');
+            if (gameState.isEndless && Math.random() < 0.65) {
+                let endlessAllies = allyPool.filter(c => c.endlessOnly);
+                if (endlessAllies.length > 0) allyPool = endlessAllies;
+            }
+            let recruitedAlly = allyPool[Math.floor(Math.random() * allyPool.length)];
+            gameState.deck.push(JSON.parse(JSON.stringify(recruitedAlly)));
+
+            // Remove spared enemy from combat
+            enemy.hp = 0;
+            gameState.gold += 30;
+
+            if (gameState.enemies.every(e => e.hp <= 0)) {
+                let xpGained = 35 + (gameState.stage * 8) + ((gameState.enemies.length - 1) * 15);
+                showMessage("Enemy Spared & Recruited!", `You reasoned with ${enemy.name} (${enemy.motiv}). They depart peacefully, ${recruitedAlly.name} joins your deck, and you earned ${xpGained} XP!`);
+                postFightPhase();
+                gainXP(xpGained);
+            } else {
+                showMessage("Foe Pacified!", `${enemy.name} accepts your gesture (${enemy.spareText}) and leaves the battle! Finish off the remaining foes.`);
+                updateCombatUI();
+            }
+        }
+
+        function winCombat() {
+            let primary = gameState.enemies[0];
+
+            // Handle victory if this was a Primordial Guardian Trial Fight
+            if (gameState.isPrimordialTrialFight && gameState.pendingPrimordialCard) {
+                let pCard = gameState.pendingPrimordialCard;
+                gameState.deck.push(JSON.parse(JSON.stringify(pCard)));
+                gameState.loreUnlocked.primordial[pCard.name] = pCard.desc;
+                gameState.pendingPrimordialCard = null;
+                gameState.isPrimordialTrialFight = false;
+
+                let xpGained = 45 + (gameState.stage * 6);
+                showMessage("Trial Conquered!", `You defeated the Primordial Guardian and claimed ${pCard.name} (+${xpGained} XP)!`);
+                advanceStage();
+                gainXP(xpGained);
+                return;
+            }
+
+            gameState.loreUnlocked.enemy[primary.name] = `Defeated in combat. Motivated by ${primary.motiv}.`;
+            let goldReward = 40 + (gameState.stage * 5) + ((gameState.enemies.length - 1) * 15);
+            if (gameState.relics.some(r => r.id === 'relic_greed')) goldReward *= 2;
+            gameState.gold += goldReward;
+
+            // Tidal Chalice of the Cult post-battle healing
+            let tidalHealMsg = '';
+            if (gameState.relics.some(r => r.id === 'relic_cult_tidal')) {
+                gameState.hp = Math.min(gameState.maxHp, gameState.hp + 4);
+                tidalHealMsg = ' (Tidal Chalice healed +4 HP)';
+            }
+
+            let xpGained = 30 + (gameState.stage * 8) + ((gameState.enemies.length - 1) * 15);
+            
+            showMessage("Victory!", `You vanquished the enemy forces, claimed ${goldReward} Gold${tidalHealMsg}, and earned ${xpGained} XP!`);
+            postFightPhase();
+            gainXP(xpGained);
+        }
+
+        function postFightPhase() {
+            switchScreen('post-fight');
+            updateHeader();
+        }
+
+        function checkTalkingCardDialogue(line) {
+            const banner = document.getElementById('talking-card-banner');
+            if (!gameState.talkingCard) {
+                banner.classList.add('hidden');
+                return;
+            }
+            document.getElementById('talking-card-name').innerText = `${gameState.talkingCard.name}:`;
+            document.getElementById('talking-card-text').innerText = `"${line}"`;
+            banner.classList.remove('hidden');
+        }
+
+        function applyRelicEffect(relic) {
+            if (relic.id === 'relic_berserk') {
+                gameState.maxEnergy += 2;
+                gameState.energy += 2;
+            } else if (relic.id === 'relic_shield') {
+                gameState.maxHp = Math.max(20, gameState.maxHp - 15);
+                gameState.hp = Math.min(gameState.hp, gameState.maxHp);
+            } else if (relic.id === 'relic_endless_crown') {
+                gameState.maxEnergy += 1;
+                gameState.energy += 1;
+                gameState.maxHp += 15;
+                gameState.hp += 15;
+            } else if (relic.id === 'relic_endless_catalyst') {
+                gameState.maxHp = Math.max(20, gameState.maxHp - 10);
+                gameState.hp = Math.min(gameState.hp, gameState.maxHp);
+            }
+            updateHeader();
+        }
+
+        function advanceStage() {
+            gameState.totalStagesCleared += 1;
+
+            if (gameState.stage >= GAME_CONFIG.maxStages) {
+                if (gameState.isEndless) {
+                    // Automatically advance to the next Endless Loop!
+                    gameState.endlessLoop += 1;
+                    gameState.stage = 1;
+                    generateMapNodes();
+                    switchScreen('map');
+                    updateHeader();
+                    showMessage(`Endless Loop ${gameState.endlessLoop} Begins!`, `You conquered Loop ${gameState.endlessLoop - 1}! Enemies now scale even higher (+35% HP, +25% ATK).`);
+                    return;
+                } else {
+                    // Offer the player the choice to enter Endless Mode or claim Story Victory
+                    document.getElementById('modal-endless-choice').classList.remove('hidden');
+                    return;
+                }
+            }
+            gameState.stage += 1;
+            switchScreen('map');
+            updateHeader();
+        }
+
+        function enterEndlessLoop() {
+            document.getElementById('modal-endless-choice').classList.add('hidden');
+            gameState.isEndless = true;
+            gameState.endlessLoop = 2; // Loop 2 starts after clearing the 16-stage Story Run
+            gameState.stage = 1;
+            generateMapNodes();
+            switchScreen('map');
+            updateHeader();
+            showMessage("Endless Mode Unlocked!", "You have entered Endless Loop 2! Enemies are reinforced, and your legend continues indefinitely.");
+        }
+
+        function finishStoryVictory() {
+            document.getElementById('modal-endless-choice').classList.add('hidden');
+            showMessage("Realm Conquered!", `You survived all ${GAME_CONFIG.maxStages} trials of Eternia Deck at Level ${gameState.level} and etched your legend into eternity!`);
+            switchScreen('menu');
+        }
+
+        function gameOver() {
+            if (gameState.isEndless) {
+                showMessage("Endless Run Ended", `You fell in Endless Loop ${gameState.endlessLoop}, Stage ${gameState.stage} (Total Stages Cleared: ${gameState.totalStagesCleared} • Hero Lv.${gameState.level}).`);
+            } else {
+                showMessage("Defeated in the Abyss", `Your expedition fell at Stage ${gameState.stage} (Level ${gameState.level}). Return to the title screen to begin anew.`);
+            }
+            switchScreen('menu');
+        }
+
+        /* -------------------------------------------------------------------------
+           SHOP SYSTEM
+        -------------------------------------------------------------------------- */
+        let currentShopRelic = null;
+        let currentShopCards = [];
+
+        function renderShop() {
+            // Pick 1 unowned relic if available (includes Endless Relics in Endless Mode)
+            let availableRelics = getAvailableRelicPool();
+            currentShopRelic = availableRelics.length > 0 ? availableRelics[Math.floor(Math.random() * availableRelics.length)] : null;
+
+            const relicSlot = document.getElementById('shop-relic-slot');
+            if (currentShopRelic) {
+                relicSlot.innerHTML = `
+                    <div>
+                        <div class="cinzel font-bold text-purple-300 text-base">${currentShopRelic.name} ${currentShopRelic.endlessOnly ? '<span class="text-[10px] bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/40 ml-1">ENDLESS</span>' : ''}</div>
+                        <p class="text-xs text-emerald-400 mt-1">Perk: ${currentShopRelic.perk}</p>
+                        <p class="text-xs text-red-400 mt-0.5">Drawback: ${currentShopRelic.drawback}</p>
+                    </div>
+                    <button onclick="buyShopRelic()" class="w-full py-2 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-lg text-xs transition">
+                        Buy Artifact — 90 <i class="fa-solid fa-coins"></i>
+                    </button>
+                `;
+            } else {
+                relicSlot.innerHTML = `<div class="text-xs text-zinc-500 text-center py-6">All artifacts sold out!</div>`;
+            }
+
+            // Pick 3 purchasable non-primordial cards (includes Endless Cards & Allies in Endless Mode)
+            let buyablePool = getAvailableCardPool().filter(c => c.type !== 'primordial');
+            shuffleArray(buyablePool);
+            currentShopCards = buyablePool.slice(0, 3);
+
+            const cardsContainer = document.getElementById('shop-cards-container');
+            let cardsHtml = '';
+            currentShopCards.forEach((card, idx) => {
+                let price = card.endlessOnly ? 75 : (card.rarity === 'uncommon' || card.rarity === 'ally' ? 65 : 45);
+                cardsHtml += `
+                    <div id="shop-card-${idx}" class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] mb-1">
+                                <span class="uppercase font-bold text-emerald-400">${card.tag || card.type} ${card.endlessOnly ? '• ENDLESS' : ''}</span>
+                                <span class="text-blue-400 font-bold">Cost: ${card.cost}</span>
+                            </div>
+                            <h4 class="cinzel font-bold text-sm text-white">${card.name}</h4>
+                            <p class="text-xs text-zinc-400 mt-1">${card.desc}</p>
+                        </div>
+                        <button onclick="buyShopCard(${idx}, ${price})" class="w-full py-2 bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold rounded-lg text-xs border border-zinc-700 transition">
+                            Buy — ${price} <i class="fa-solid fa-coins"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            cardsContainer.innerHTML = cardsHtml;
+        }
+
+        function buyShopHeal() {
+            if (gameState.gold < 45) {
+                showMessage("Insufficient Gold", "You need 45 Gold for a Restoration Blessing.");
+                return;
+            }
+            gameState.gold -= 45;
+            gameState.hp = Math.min(gameState.maxHp, gameState.hp + 30);
+            updateHeader();
+            showMessage("Restored!", "You recovered 30 HP.");
+        }
+
+        function buyShopPurge() {
+            if (gameState.relics.length === 0) {
+                showMessage("No Relics", "You have no cursed relics to purge.");
+                return;
+            }
+            if (gameState.gold < 75) {
+                showMessage("Insufficient Gold", "You need 75 Gold to purge a relic.");
+                return;
+            }
+            gameState.gold -= 75;
+            let removed = gameState.relics.pop();
+            updateHeader();
+            showMessage("Relic Purged", `${removed.name} and its drawback have been cleansed.`);
+        }
+
+        function buyShopRelic() {
+            if (!currentShopRelic) return;
+            if (gameState.gold < 90) {
+                showMessage("Insufficient Gold", "You need 90 Gold to acquire this artifact.");
+                return;
+            }
+            gameState.gold -= 90;
+            gameState.relics.push(currentShopRelic);
+            applyRelicEffect(currentShopRelic);
+            currentShopRelic = null;
+            renderShop();
+            showMessage("Artifact Acquired!", "The ancient relic now resonates with your deck.");
+        }
+
+        function buyShopCard(idx, price) {
+            let card = currentShopCards[idx];
+            if (!card) return;
+            if (gameState.gold < price) {
+                showMessage("Insufficient Gold", `You need ${price} Gold for ${card.name}.`);
+                return;
+            }
+            gameState.gold -= price;
+            gameState.deck.push(JSON.parse(JSON.stringify(card)));
+            currentShopCards[idx] = null;
+            document.getElementById(`shop-card-${idx}`).innerHTML = `<div class="text-xs text-emerald-400 font-bold text-center py-8"><i class="fa-solid fa-check mr-1"></i> Purchased</div>`;
+            updateHeader();
+        }
+
+        function leaveShop() {
+            advanceStage();
+        }
+
+        function openSynergyGuideModal() {
+            const container = document.getElementById('modal-synergies-content');
+            let html = '';
+            SYNERGY_RULES.forEach(rule => {
+                html += `
+                    <div class="bg-zinc-950 border border-zinc-800 p-4 rounded-xl flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid ${rule.icon}"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h4 class="cinzel font-bold text-white text-sm">${rule.name}</h4>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-emerald-300 font-bold uppercase">${rule.tag}</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 mt-1">${rule.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            document.getElementById('modal-synergies').classList.remove('hidden');
+        }
+        function closeSynergyGuideModal() { document.getElementById('modal-synergies').classList.add('hidden'); }
+
+        /* -------------------------------------------------------------------------
+           LEVEL UP & EXPERIENCE PROGRESSION SYSTEM
+        -------------------------------------------------------------------------- */
+        function gainXP(amount) {
+            gameState.xp += amount;
+            if (gameState.xp >= gameState.maxXp) {
+                gameState.xp -= gameState.maxXp;
+                gameState.level += 1;
+                gameState.maxXp = Math.round(gameState.maxXp * 1.35);
+
+                // Automatic base stat growth on every level up
+                gameState.maxHp += 10;
+                gameState.hp = Math.min(gameState.maxHp, gameState.hp + 15);
+
+                openLevelUpModal();
+            }
+            updateHeader();
+        }
+
+        function openLevelUpModal() {
+            document.getElementById('level-up-title').innerText = `Reached Level ${gameState.level}!`;
+            document.getElementById('level-up-subtitle').innerText = `Base Growth: +10 Max HP & +15 HP healed. Choose 1 permanent specialization:`;
+
+            // Pick a random uncommon/ally card (including Endless cards/allies in Endless Mode)
+            let rewardCandidates = getAvailableCardPool().filter(c => c.rarity === 'uncommon' || c.rarity === 'ally');
+            let randomRewardCard = rewardCandidates[Math.floor(Math.random() * rewardCandidates.length)];
+
+            let choicesContainer = document.getElementById('level-up-choices');
+            choicesContainer.innerHTML = `
+                <button onclick="selectLevelUpBonus('attack')" class="bg-zinc-950 hover:bg-zinc-800 border border-red-500/40 hover:border-red-400 p-5 rounded-xl flex flex-col items-center text-center space-y-3 transition group">
+                    <div class="w-12 h-12 rounded-full bg-red-950/60 border border-red-500/40 flex items-center justify-center text-red-400 text-xl group-hover:scale-110 transition">
+                        <i class="fa-solid fa-sword"></i>
+                    </div>
+                    <h4 class="cinzel font-bold text-red-300 text-base">Titan Strength</h4>
+                    <p class="text-xs text-zinc-400">All damaging cards permanently deal <strong class="text-white">+2 Bonus Damage</strong>.</p>
+                </button>
+
+                <button onclick="selectLevelUpBonus('defense')" class="bg-zinc-950 hover:bg-zinc-800 border border-blue-500/40 hover:border-blue-400 p-5 rounded-xl flex flex-col items-center text-center space-y-3 transition group">
+                    <div class="w-12 h-12 rounded-full bg-blue-950/60 border border-blue-500/40 flex items-center justify-center text-blue-400 text-xl group-hover:scale-110 transition">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h4 class="cinzel font-bold text-blue-300 text-base">Iron Bastion</h4>
+                    <p class="text-xs text-zinc-400">All block-granting cards permanently grant <strong class="text-white">+2 Bonus Block</strong> (or +1 Max Energy at Lv.3/6).</p>
+                </button>
+
+                <button onclick="selectLevelUpBonus('card', '${randomRewardCard.id}')" class="bg-zinc-950 hover:bg-zinc-800 border border-purple-500/40 hover:border-purple-400 p-5 rounded-xl flex flex-col items-center text-center space-y-3 transition group">
+                    <div class="w-12 h-12 rounded-full bg-purple-950/60 border border-purple-500/40 flex items-center justify-center text-purple-400 text-xl group-hover:scale-110 transition">
+                        <i class="fa-solid ${randomRewardCard.icon || 'fa-scroll'}"></i>
+                    </div>
+                    <h4 class="cinzel font-bold text-purple-300 text-base">Draft: ${randomRewardCard.name}</h4>
+                    <p class="text-xs text-zinc-400">Add <strong class="text-emerald-300">[${randomRewardCard.tag}]</strong> ${randomRewardCard.desc}</p>
+                </button>
+            `;
+            document.getElementById('modal-level-up').classList.remove('hidden');
+        }
+
+        function selectLevelUpBonus(type, cardId) {
+            if (type === 'attack') {
+                gameState.bonusAttackDmg += 2;
+            } else if (type === 'defense') {
+                gameState.bonusBlockVal += 2;
+                if (gameState.level === 3 || gameState.level === 6) {
+                    gameState.maxEnergy += 1;
+                }
+            } else if (type === 'card' && cardId) {
+                let cardObj = ALL_CARDS_POOL.find(c => c.id === cardId);
+                if (cardObj) {
+                    gameState.deck.push(JSON.parse(JSON.stringify(cardObj)));
+                }
+            }
+            document.getElementById('modal-level-up').classList.add('hidden');
+            updateHeader();
+        }
+
+        function selectPostFight(choice) {
+            if (choice === 'loot') {
+                let roll = Math.random();
+                if (roll < 0.42) {
+                    let primordialCards = ALL_CARDS_POOL.filter(c => c.type === 'primordial');
+                    let pCard = primordialCards[Math.floor(Math.random() * primordialCards.length)];
+                    // Primordial Cards require passing a Challenge (Question, Fight, or Stat Check)
+                    startPrimordialTrial(pCard, 'loot');
+                } else if (roll < 0.78) {
+                    let availableRelics = getAvailableRelicPool();
+                    if (availableRelics.length > 0) {
+                        // Prioritize Endless-exclusive relics when playing in Endless Mode
+                        if (gameState.isEndless && Math.random() < 0.65) {
+                            let endlessRelics = availableRelics.filter(r => r.endlessOnly);
+                            if (endlessRelics.length > 0) availableRelics = endlessRelics;
+                        }
+                        let relic = availableRelics[Math.floor(Math.random() * availableRelics.length)];
+                        gameState.relics.push(relic);
+                        applyRelicEffect(relic);
+                        showMessage(relic.endlessOnly ? "Endless Artifact Unearthed!" : "Artifact Unearthed!", `You claimed ${relic.name}! Perk: ${relic.perk} | Drawback: ${relic.drawback}`);
+                    } else {
+                        gameState.gold += 60;
+                        showMessage("Treasure Trove!", "You found a cache of 60 Gold coins!");
+                    }
+                    advanceStage();
+                } else if (gameState.isEndless && roll < 0.90) {
+                    // Bonus chance in Endless Mode to find an Endless-exclusive card in loot vaults
+                    let endlessCards = ALL_CARDS_POOL.filter(c => c.endlessOnly);
+                    let eCard = endlessCards[Math.floor(Math.random() * endlessCards.length)];
+                    gameState.deck.push(JSON.parse(JSON.stringify(eCard)));
+                    showMessage("Endless Cache Discovered!", `You uncovered an Endless-exclusive card: ${eCard.name} (${eCard.desc})!`);
+                    advanceStage();
+                } else {
+                    gameState.gold += 55;
+                    showMessage("Golden Spoils!", "You gathered 55 Gold from the fallen foes.");
+                    advanceStage();
+                }
+            } else if (choice === 'rescue') {
+                let availableCards = getAvailableCardPool();
+                let allyPool = availableCards.filter(c => c.type === 'ally' || c.type === 'talking');
+                if (gameState.isEndless && Math.random() < 0.65) {
+                    let endlessAllies = allyPool.filter(c => c.endlessOnly);
+                    if (endlessAllies.length > 0) allyPool = endlessAllies;
+                }
+                let rescued = allyPool[Math.floor(Math.random() * allyPool.length)];
+                gameState.deck.push(JSON.parse(JSON.stringify(rescued)));
+                gameState.loreUnlocked.ally[rescued.name] = rescued.desc;
+                showMessage(rescued.endlessOnly ? "Endless Ally Rescued!" : "Ally Rescued!", `You freed ${rescued.name} from the infinite rift! They join your expedition deck.`);
+                advanceStage();
+            } else if (choice === 'event') {
+                triggerEvent();
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           PRIMORDIAL TRIAL SYSTEM (Question, Fight, or Stat Check before Claiming)
+        -------------------------------------------------------------------------- */
+        function startPrimordialTrial(primordialCard, source) {
+            gameState.pendingPrimordialCard = JSON.parse(JSON.stringify(primordialCard));
+            gameState.pendingTrialSource = source;
+
+            const trialModes = ['question', 'fight', 'stat'];
+            const chosenMode = trialModes[Math.floor(Math.random() * trialModes.length)];
+
+            document.getElementById('trial-card-preview').innerText = `Primordial Prize at Stake: ${primordialCard.name} (${primordialCard.desc})`;
+            const promptBox = document.getElementById('trial-prompt-box');
+            const actionsBox = document.getElementById('trial-actions');
+
+            if (chosenMode === 'question') {
+                document.getElementById('trial-type-badge').innerText = 'Primordial Trial • Trial of Wisdom';
+                document.getElementById('trial-title').innerText = 'Riddle of the Ancients';
+                const riddle = PRIMORDIAL_RIDDLES[Math.floor(Math.random() * PRIMORDIAL_RIDDLES.length)];
+
+                promptBox.innerHTML = `
+                    <p class="text-amber-300 font-semibold mb-1"><i class="fa-solid fa-scroll mr-1.5"></i>The Primordial awakens and speaks:</p>
+                    <p class="italic text-zinc-100">"${riddle.question}"</p>
+                `;
+
+                let btnsHtml = '';
+                riddle.options.forEach((opt, i) => {
+                    let isCorrect = i === riddle.correctIndex;
+                    btnsHtml += `
+                        <button onclick="resolveQuestionTrial(${isCorrect})" class="w-full py-2.5 px-4 bg-zinc-950 hover:bg-amber-950/60 border border-zinc-700 hover:border-amber-400 rounded-xl text-left text-sm font-semibold text-zinc-200 transition flex items-center justify-between">
+                            <span>${opt}</span>
+                            <i class="fa-solid fa-chevron-right text-amber-400 text-xs"></i>
+                        </button>
+                    `;
+                });
+                actionsBox.innerHTML = btnsHtml;
+
+            } else if (chosenMode === 'fight') {
+                document.getElementById('trial-type-badge').innerText = 'Primordial Trial • Trial of Might';
+                document.getElementById('trial-title').innerText = 'Awakened Stone Sentinel';
+                let guardHp = 42 + (gameState.stage * 5);
+                let guardAtk = 9 + Math.floor(gameState.stage * 0.8);
+
+                promptBox.innerHTML = `
+                    <p class="text-red-300 font-semibold mb-1"><i class="fa-solid fa-shield-halved mr-1.5"></i>A living construct blocks the relic:</p>
+                    <p class="text-zinc-300">Defeat the <strong>Primordial Sentinel (${guardHp} HP, ${guardAtk} DMG)</strong> in single combat to prove yourself worthy. You may also retreat safely without the card.</p>
+                `;
+
+                actionsBox.innerHTML = `
+                    <button onclick="launchGuardianTrialFight(${guardHp}, ${guardAtk})" class="w-full py-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-sword"></i> Accept Duel for ${primordialCard.name}
+                    </button>
+                    <button onclick="forfeitPrimordialTrial()" class="w-full py-2.5 bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-zinc-400 font-semibold rounded-xl text-xs transition">
+                        Decline & Leave Safely
+                    </button>
+                `;
+
+            } else {
+                // Stat Check Trial (Level, Max HP, or Gold threshold)
+                document.getElementById('trial-type-badge').innerText = 'Primordial Trial • Trial of Essence';
+                document.getElementById('trial-title').innerText = 'Resonance Threshold';
+
+                const statTypes = [
+                    {
+                        label: `Hero Level ${Math.max(2, Math.ceil(gameState.stage / 3))}+`,
+                        passed: gameState.level >= Math.max(2, Math.ceil(gameState.stage / 3)),
+                        currentText: `Your Level: Lv.${gameState.level}`
+                    },
+                    {
+                        label: `Max HP ${85 + Math.floor(gameState.stage / 2) * 5}+`,
+                        passed: gameState.maxHp >= (85 + Math.floor(gameState.stage / 2) * 5),
+                        currentText: `Your Max HP: ${gameState.maxHp}`
+                    },
+                    {
+                        label: `Wealth ${70 + gameState.stage * 5}+ Gold (Unspent Check)`,
+                        passed: gameState.gold >= (70 + gameState.stage * 5),
+                        currentText: `Your Gold: ${gameState.gold}`
+                    }
+                ];
+                const chosenStat = statTypes[Math.floor(Math.random() * statTypes.length)];
+
+                promptBox.innerHTML = `
+                    <p class="text-purple-300 font-semibold mb-1"><i class="fa-solid fa-scale-balanced mr-1.5"></i>The artifact weighs your soul:</p>
+                    <p class="text-zinc-200">Requirement: <strong class="text-amber-300">${chosenStat.label}</strong></p>
+                    <p class="text-xs mt-1 ${chosenStat.passed ? 'text-emerald-400' : 'text-rose-400'} font-bold">${chosenStat.currentText} — ${chosenStat.passed ? 'Requirement Met!' : 'Insufficient Essence'}</p>
+                `;
+
+                actionsBox.innerHTML = `
+                    <button onclick="resolveStatTrial(${chosenStat.passed})" class="w-full py-3 ${chosenStat.passed ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300'} font-bold rounded-xl text-sm transition">
+                        ${chosenStat.passed ? `Claim ${primordialCard.name}` : 'Attempt Resonance Anyway'}
+                    </button>
+                `;
+            }
+
+            document.getElementById('modal-primordial-trial').classList.remove('hidden');
+        }
+
+        function resolveQuestionTrial(isCorrect) {
+            document.getElementById('modal-primordial-trial').classList.add('hidden');
+            let pCard = gameState.pendingPrimordialCard;
+            gameState.pendingPrimordialCard = null;
+
+            if (isCorrect && pCard) {
+                gameState.deck.push(pCard);
+                gameState.loreUnlocked.primordial[pCard.name] = pCard.desc;
+                showMessage("Wisdom Proven!", `Your answer rings true! ${pCard.name} joins your deck.`);
+            } else {
+                gameState.hp = Math.max(1, gameState.hp - 6);
+                showMessage("Riddle Failed!", "The ancient stone rejects your answer, scorching you for 6 HP as the relic vanishes.");
+            }
+            advanceStage();
+        }
+
+        function launchGuardianTrialFight(guardHp, guardAtk) {
+            document.getElementById('modal-primordial-trial').classList.add('hidden');
+            const guardianTemplate = {
+                id: 99,
+                name: 'Primordial Sentinel',
+                subtitle: 'Guardian of the Ancient Relic',
+                hp: guardHp,
+                maxHp: guardHp,
+                attack: guardAtk,
+                type: 'elite',
+                motiv: 'eternal vow',
+                unsparable: true
+            };
+            startCombat(guardianTemplate);
+        }
+
+        function resolveStatTrial(passed) {
+            document.getElementById('modal-primordial-trial').classList.add('hidden');
+            let pCard = gameState.pendingPrimordialCard;
+            gameState.pendingPrimordialCard = null;
+
+            if (passed && pCard) {
+                gameState.deck.push(pCard);
+                gameState.loreUnlocked.primordial[pCard.name] = pCard.desc;
+                showMessage("Essence Resonates!", `Your strength meets the ancient standard! ${pCard.name} binds to your deck.`);
+            } else {
+                gameState.gold += 25;
+                showMessage("Trial Unfulfilled", "You lacked the required essence to wield the Primordial, but salvaged 25 Gold dust instead.");
+            }
+            advanceStage();
+        }
+
+        function forfeitPrimordialTrial() {
+            document.getElementById('modal-primordial-trial').classList.add('hidden');
+            gameState.pendingPrimordialCard = null;
+            showMessage("Trial Declined", "You step back from the guardian safely and continue onward.");
+            advanceStage();
+        }
+
+        /* -------------------------------------------------------------------------
+           EVENT & OFFERING SYSTEM
+        -------------------------------------------------------------------------- */
+        function triggerEvent() {
+            switchScreen('event');
+            document.getElementById('event-title').innerText = "Shrine of Ancient Offerings";
+            document.getElementById('event-description').innerText = "An altar carved from primordial stone asks for tribute. You may offer gold or health to summon ancient artifacts or gain neutral lore.";
+            
+            let choicesHtml = `
+                <button onclick="resolveEvent('offering')" class="w-full py-3 bg-purple-900/60 hover:bg-purple-800/80 border border-purple-500/40 rounded-xl text-sm font-bold text-purple-200 transition text-left px-4 flex items-center justify-between">
+                    <span><i class="fa-solid fa-fire text-amber-400 mr-2"></i> Make Offering (Pay 30 Gold for Primordial Card)</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button onclick="resolveEvent('lore')" class="w-full py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-xl text-sm font-bold text-zinc-200 transition text-left px-4 flex items-center justify-between">
+                    <span><i class="fa-solid fa-book text-blue-400 mr-2"></i> Inspect Ancient Inscriptions (Gain Neutral Lore Card)</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button onclick="resolveEvent('leave')" class="w-full py-3 bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 rounded-xl text-sm font-semibold text-zinc-400 transition text-center">
+                    Walk Away
+                </button>
+            `;
+            document.getElementById('event-choices-container').innerHTML = choicesHtml;
+        }
+
+        function resolveEvent(action) {
+            if (action === 'offering') {
+                if (gameState.gold < 30) {
+                    showMessage("Not Enough Gold", "The altar rejects your meager tribute of gold.");
+                    return;
+                }
+                gameState.gold -= 30;
+                updateHeader();
+                let primordialCards = ALL_CARDS_POOL.filter(c => c.type === 'primordial');
+                let pCard = primordialCards[Math.floor(Math.random() * primordialCards.length)];
+                // Trigger a Primordial Challenge (Question, Fight, or Stat Check) before awarding the card
+                startPrimordialTrial(pCard, 'event');
+                return;
+            } else if (action === 'lore') {
+                let loreCards = ALL_CARDS_POOL.filter(c => c.type === 'neutral');
+                let nCard = loreCards[Math.floor(Math.random() * loreCards.length)];
+                gameState.deck.push(JSON.parse(JSON.stringify(nCard)));
+                showMessage("Inscriptions Deciphered", `You absorb ancient historical lore. ${nCard.name} is added to your deck.`);
+            }
+            advanceStage();
+        }
+
+        /* -------------------------------------------------------------------------
+           MODALS (Deck, Relics, Lore Codex, Message Box)
+        -------------------------------------------------------------------------- */
+        function openDeckModal() {
+            let grid = document.getElementById('modal-deck-grid');
+            let html = '';
+            gameState.deck.forEach(card => {
+                html += `
+                    <div class="bg-zinc-950 border border-zinc-800 p-4 rounded-xl flex flex-col justify-between space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase text-purple-400">${card.type}</span>
+                            <span class="text-xs font-bold text-blue-400">Cost: ${card.cost}</span>
+                        </div>
+                        <div class="cinzel font-bold text-sm text-white">${card.name}</div>
+                        <p class="text-xs text-zinc-400">${card.desc}</p>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+            document.getElementById('modal-deck').classList.remove('hidden');
+        }
+        function closeDeckModal() { document.getElementById('modal-deck').classList.add('hidden'); }
+
+        function openRelicsModal() {
+            let list = document.getElementById('modal-relics-list');
+            if (gameState.relics.length === 0) {
+                list.innerHTML = `<div class="text-center text-zinc-500 py-8">No relics collected yet. Explore loot vaults and shops.</div>`;
+            } else {
+                let html = '';
+                gameState.relics.forEach(r => {
+                    html += `
+                        <div class="bg-zinc-950 border border-zinc-800 p-4 rounded-xl flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-purple-950 border border-purple-500 text-purple-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid ${r.icon || 'fa-gem'}"></i>
+                            </div>
+                            <div>
+                                <h4 class="cinzel font-bold text-white text-base">${r.name}</h4>
+                                <p class="text-xs text-emerald-400 mt-1"><strong class="text-zinc-300">Perk:</strong> ${r.perk}</p>
+                                <p class="text-xs text-red-400 mt-1"><strong class="text-zinc-300">Drawback:</strong> ${r.drawback}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                list.innerHTML = html;
+            }
+            document.getElementById('modal-relics').classList.remove('hidden');
+        }
+        function closeRelicsModal() { document.getElementById('modal-relics').classList.add('hidden'); }
+
+        function openLoreModal() {
+            let content = document.getElementById('modal-lore-content');
+            let html = `
+                <div class="space-y-4">
+                    <h4 class="cinzel font-bold text-amber-400 text-lg border-b border-zinc-800 pb-2">Enemies & Wanderers</h4>
+            `;
+            let enemyKeys = Object.keys(gameState.loreUnlocked.enemy);
+            if (enemyKeys.length === 0) html += `<p class="text-xs text-zinc-500">No enemy lore discovered yet. Defeat or spare foes to unlock entries.</p>`;
+            enemyKeys.forEach(k => {
+                html += `<div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800 text-xs"><strong class="text-red-400">${k}:</strong> ${gameState.loreUnlocked.enemy[k]}</div>`;
+            });
+
+            html += `<h4 class="cinzel font-bold text-amber-400 text-lg border-b border-zinc-800 pb-2 pt-4">Primordial Entities</h4>`;
+            let primordialKeys = Object.keys(gameState.loreUnlocked.primordial);
+            if (primordialKeys.length === 0) html += `<p class="text-xs text-zinc-500">No primordial lore discovered yet. Find them via loot or offerings.</p>`;
+            primordialKeys.forEach(k => {
+                html += `<div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800 text-xs"><strong class="text-amber-400">${k}:</strong> ${gameState.loreUnlocked.primordial[k]}</div>`;
+            });
+
+            html += `</div>`;
+            content.innerHTML = html;
+            document.getElementById('modal-lore').classList.remove('hidden');
+        }
+        function closeLoreModal() { document.getElementById('modal-lore').classList.add('hidden'); }
+
+        function showMessage(title, text) {
+            document.getElementById('msg-title').innerText = title;
+            document.getElementById('msg-text').innerText = text;
+            document.getElementById('modal-message').classList.remove('hidden');
+        }
+        function closeMessageBox() {
+            document.getElementById('modal-message').classList.add('hidden');
+        }
+
+        /* Utility helper */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+    </script>
+</body>
+</html>
